@@ -1,0 +1,10 @@
+# .github/metadata.yaml
+description: "Foundation-free SwiftPM manifest evaluation through the installed Swift toolchain."
+topics:
+  - compositions
+  - swiftpm
+  - package-manager
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions
