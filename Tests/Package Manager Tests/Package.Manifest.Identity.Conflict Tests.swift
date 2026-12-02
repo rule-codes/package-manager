@@ -15,12 +15,12 @@ extension `Package.Manifest.Identity.Conflict Tests`.Test.Unit {
     func `two manifest locations for one identity are fatal`() {
         let entries = [
             Package.Manifest.Identity.Conflict.Entry(
-                url: Package.Manifest.Dependency.Location("https://github.com/rule-codes/ietf-rfc-7578")!,
+                url: Package.Manifest.Dependency.Location("https://github.com/swift-standards/swift-rfc-7578.git")!,
                 document: "Package.swift",
                 source: .manifest
             ),
             Package.Manifest.Identity.Conflict.Entry(
-                url: Package.Manifest.Dependency.Location("https://github.com/rule-codes/ietf-rfc-7578")!,
+                url: Package.Manifest.Dependency.Location("https://github.com/swift-ietf/swift-rfc-7578.git")!,
                 document: "Package@swift-6.3.swift",
                 source: .manifest
             ),
@@ -35,12 +35,12 @@ extension `Package.Manifest.Identity.Conflict Tests`.Test.Unit {
     func `a resolved pin disagreeing with a manifest is stale`() {
         let entries = [
             Package.Manifest.Identity.Conflict.Entry(
-                url: Package.Manifest.Dependency.Location("https://github.com/rule-codes/ietf-rfc-7578")!,
+                url: Package.Manifest.Dependency.Location("https://github.com/swift-ietf/swift-rfc-7578.git")!,
                 document: "Package.swift",
                 source: .manifest
             ),
             Package.Manifest.Identity.Conflict.Entry(
-                url: Package.Manifest.Dependency.Location("https://github.com/rule-codes/ietf-rfc-7578")!,
+                url: Package.Manifest.Dependency.Location("https://github.com/swift-standards/swift-rfc-7578.git")!,
                 document: "Package.resolved",
                 source: .pin
             ),
@@ -54,7 +54,7 @@ extension `Package.Manifest.Identity.Conflict Tests`.Test.Unit {
     @Test
     func `resolved locations are extracted by the package manager owner`() throws {
         let resolved =
-            #"{"pins":[{"identity":"swift-rfc-7578","location":"https://github.com/rule-codes/ietf-rfc-7578","state":{"revision":"abc","version":"1.0.0"}}],"version":2}"#
+            #"{"pins":[{"identity":"swift-rfc-7578","location":"https://github.com/swift-standards/swift-rfc-7578.git","state":{"revision":"abc","version":"1.0.0"}}],"version":2}"#
 
         let entries = try Package.Manifest.Identity.Conflict.entries(inResolved: resolved)
 
@@ -74,7 +74,7 @@ extension `Package.Manifest.Identity.Conflict Tests`.Test.`Edge Case` {
                 source: .manifest
             ),
             Package.Manifest.Identity.Conflict.Entry(
-                url: Package.Manifest.Dependency.Location("https://github.com/rule-codes/ietf-rfc-7578")!,
+                url: Package.Manifest.Dependency.Location("git@github.com:swift-ietf/swift-rfc-7578")!,
                 document: "Package@swift-6.3.swift",
                 source: .manifest
             ),
@@ -131,7 +131,7 @@ extension `Package.Manifest.Identity.Conflict Tests`.Test.`Edge Case` {
     @Test
     func `version 1 resolved locations are extracted`() throws {
         let resolved =
-            #"{"object":{"pins":[{"package":"swift-rfc-7578","repositoryURL":"https://github.com/rule-codes/ietf-rfc-7578","state":{"branch":null,"revision":"abc","version":"1.0.0"}}]},"version":1}"#
+            #"{"object":{"pins":[{"package":"swift-rfc-7578","repositoryURL":"https://github.com/swift-standards/swift-rfc-7578.git","state":{"branch":null,"revision":"abc","version":"1.0.0"}}]},"version":1}"#
 
         let entries = try Package.Manifest.Identity.Conflict.entries(inResolved: resolved)
 
