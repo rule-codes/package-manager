@@ -1,5 +1,5 @@
 public import Path
-public import SPM_Standard
+public import Package_Manager_Model
 
 extension Package.Manifest {
 

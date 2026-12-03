@@ -1,6 +1,6 @@
 public import File_System
 import Path
-public import SPM_Standard
+public import Package_Manager_Model
 
 extension Package.Manager {
 

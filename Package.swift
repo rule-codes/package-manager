@@ -12,14 +12,18 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Package Manager", targets: ["Package Manager"])
+        .library(name: "Package Manager", targets: ["Package Manager"]),
+        .library(name: "Package Manager Model", targets: ["Package Manager Model"]),
     ],
     dependencies: [
         .package(
             url: "https://github.com/rule-codes/fips-180-4",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/spm-standard", branch: "main"),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/package", branch: "main"),
+        .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser", "Bytes"]),
+        .package(url: "https://github.com/rule-codes/uri-standard", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
@@ -28,10 +32,32 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "Package Manager Model",
+            dependencies: [
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Package", package: "package"),
+                .product(name: "Path", package: "path"),
+                .product(name: "Version", package: "version"),
+                .product(name: "URI Standard", package: "uri-standard"),
+                .product(name: "URI Standard Library Integration", package: "uri-standard"),
+            ]
+        ),
+        .testTarget(
+            name: "Package Manager Model Tests",
+            dependencies: [
+                .target(name: "Package Manager Model"),
+                .product(name: "Path", package: "path"),
+                .product(name: "URI Standard", package: "uri-standard"),
+                .product(name: "URI Standard Library Integration", package: "uri-standard"),
+            ]
+        ),
+        .target(
             name: "Package Manager",
             dependencies: [
                 .product(name: "FIPS 180-4", package: "fips-180-4"),
-                .product(name: "SPM Standard", package: "spm-standard"),
+                .target(name: "Package Manager Model"),
+                .product(name: "URI Standard", package: "uri-standard"),
+                .product(name: "URI Standard Library Integration", package: "uri-standard"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "Process", package: "process"),

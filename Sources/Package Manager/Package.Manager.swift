@@ -2,7 +2,9 @@ internal import FIPS_180_4
 public import File_System
 internal import JSON
 internal import Process
-public import SPM_Standard
+internal import URI_Standard
+internal import URI_Standard_Library_Integration
+public import Package_Manager_Model
 
 extension Package {
 

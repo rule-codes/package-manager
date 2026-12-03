@@ -1,7 +1,7 @@
 public import File_System
 internal import Kernel
 internal import Msgpack_Messagepack
-public import SPM_Standard
+public import Package_Manager_Model
 
 extension Package.Build {
 

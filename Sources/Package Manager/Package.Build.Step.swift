@@ -1,6 +1,6 @@
 public import File_System
 internal import Process
-public import SPM_Standard
+public import Package_Manager_Model
 
 extension Package.Build {
 

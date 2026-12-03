@@ -1,4 +1,4 @@
-public import SPM_Standard
+public import Package_Manager_Model
 
 extension Package.Manifest {
 
@@ -65,7 +65,7 @@ extension Package.Manifest.Clause {
     }
 
     // swift-linter:disable:next raw concept
-    // REASON: a .package(path:) argument as a manifest spells it, usually relative, read back and never opened here; looked at Path::Path, which refuses the empty text a clause may hold, and Package.Dependency.Source.path, which holds this same text raw in SPM_Standard.
+    // REASON: a .package(path:) argument as a manifest spells it, usually relative, read back and never opened here; looked at Path::Path, which refuses the empty text a clause may hold, and Package.Dependency.Source.path, which holds this same text raw in Package_Manager_Model.
     public var declaredPath: Swift.String? {
         Self.declaredPath(in: text)
     }
