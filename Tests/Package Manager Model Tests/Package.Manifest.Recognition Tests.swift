@@ -1,7 +1,7 @@
 import Byte
 import Testing
-import URI_Standard
-import URI_Standard_Library_Integration
+import URI
+import RFC_3986_Standard_Library_Integration
 
 @testable import Package_Manager_Model
 

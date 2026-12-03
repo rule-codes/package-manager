@@ -23,7 +23,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/package", branch: "main"),
         .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser", "Bytes"]),
-        .package(url: "https://github.com/rule-codes/uri-standard", branch: "main"),
+        .package(url: "https://github.com/rule-codes/uri", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
@@ -38,8 +39,8 @@ let package = Package(
                 .product(name: "Package", package: "package"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Version", package: "version"),
-                .product(name: "URI Standard", package: "uri-standard"),
-                .product(name: "URI Standard Library Integration", package: "uri-standard"),
+                .product(name: "URI", package: "uri"),
+                .product(name: "RFC 3986 Standard Library Integration", package: "ietf-rfc-3986"),
             ]
         ),
         .testTarget(
@@ -47,8 +48,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Package Manager Model"),
                 .product(name: "Path", package: "path"),
-                .product(name: "URI Standard", package: "uri-standard"),
-                .product(name: "URI Standard Library Integration", package: "uri-standard"),
+                .product(name: "URI", package: "uri"),
+                .product(name: "RFC 3986 Standard Library Integration", package: "ietf-rfc-3986"),
             ]
         ),
         .target(
@@ -56,8 +57,8 @@ let package = Package(
             dependencies: [
                 .product(name: "FIPS 180-4", package: "fips-180-4"),
                 .target(name: "Package Manager Model"),
-                .product(name: "URI Standard", package: "uri-standard"),
-                .product(name: "URI Standard Library Integration", package: "uri-standard"),
+                .product(name: "URI", package: "uri"),
+                .product(name: "RFC 3986 Standard Library Integration", package: "ietf-rfc-3986"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "Process", package: "process"),

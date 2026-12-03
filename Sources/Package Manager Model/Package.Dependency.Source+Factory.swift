@@ -1,4 +1,4 @@
-public import URI_Standard
+public import URI
 
 extension Package.Dependency.Source {
 

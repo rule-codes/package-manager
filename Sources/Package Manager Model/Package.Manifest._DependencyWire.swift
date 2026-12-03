@@ -1,4 +1,4 @@
-internal import URI_Standard
+internal import URI
 
 extension Package.Manifest {
 

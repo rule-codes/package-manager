@@ -2,8 +2,8 @@ internal import FIPS_180_4
 public import File_System
 internal import JSON
 internal import Process
-internal import URI_Standard
-internal import URI_Standard_Library_Integration
+internal import URI
+internal import RFC_3986_Standard_Library_Integration
 public import Package_Manager_Model
 
 extension Package {
@@ -384,7 +384,7 @@ extension Package.Manager {
                 value = ""
             }
             let uri: URI
-            do throws(URIError) {
+            do throws(IETF.RFC.`3986`.Error) {
                 uri = try URI(value)
             } catch {
                 throw .typeMismatch(expected: "valid URI per RFC 3986", got: value)
