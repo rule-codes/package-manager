@@ -36,7 +36,7 @@ let package = Package(
                 .product(name: "JSON", package: "json"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Msgpack Org Messagepack", package: "msgpack-org-messagepack"),
+                .product(name: "Msgpack Messagepack", package: "msgpack-org-messagepack"),
             ]
         ),
         .testTarget(
@@ -45,7 +45,7 @@ let package = Package(
                 .target(name: "Package Manager"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Msgpack Org Messagepack", package: "msgpack-org-messagepack"),
+                .product(name: "Msgpack Messagepack", package: "msgpack-org-messagepack"),
             ]
         ),
     ],

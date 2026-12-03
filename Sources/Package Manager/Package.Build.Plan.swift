@@ -1,6 +1,6 @@
 public import File_System
 internal import Kernel
-internal import Msgpack_Org_Messagepack
+internal import Msgpack_Messagepack
 public import SPM_Standard
 
 extension Package.Build {
