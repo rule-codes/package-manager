@@ -1,5 +1,5 @@
-public import Path
 public import Package_Manager_Model
+public import Path
 
 extension Package.Manifest {
 

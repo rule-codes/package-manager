@@ -1,8 +1,8 @@
 import Foundation
 import Path
+import RFC_3986_Standard_Library_Integration
 import Testing
 import URI
-import RFC_3986_Standard_Library_Integration
 
 @testable import Package_Manager_Model
 

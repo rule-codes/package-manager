@@ -1,10 +1,10 @@
 internal import FIPS_180_4
 public import File_System
 internal import JSON
-internal import Process
-internal import URI
-internal import RFC_3986_Standard_Library_Integration
 public import Package_Manager_Model
+internal import Process
+internal import RFC_3986_Standard_Library_Integration
+internal import URI
 
 extension Package {
 

@@ -1,6 +1,6 @@
 public import File_System
-internal import Process
 public import Package_Manager_Model
+internal import Process
 
 extension Package.Build {
 

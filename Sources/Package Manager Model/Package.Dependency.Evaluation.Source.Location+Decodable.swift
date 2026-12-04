@@ -1,5 +1,5 @@
-internal import URI
 internal import RFC_3986_Standard_Library_Integration
+internal import URI
 
 #if !hasFeature(Embedded)
     extension Package.Dependency.Evaluation.Source.Location {

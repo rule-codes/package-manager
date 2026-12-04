@@ -1,6 +1,6 @@
 public import File_System
-import Path
 public import Package_Manager_Model
+import Path
 
 extension Package.Manager {
 
