@@ -20,7 +20,7 @@
             case (.none, .some(let version)):
                 var input = [Byte](utf8: version)[...]
                 let parsed: Version.Semantic?
-                do throws(Version.Semantic.ParserError) {
+                do throws(Version.Semantic.Parser.Error) {
                     parsed = try Version.Semantic.parser.parse(&input)
                 } catch {
                     parsed = nil

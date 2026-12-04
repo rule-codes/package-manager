@@ -38,7 +38,7 @@
                 let upperBound: Version.Range<Version.Semantic>.Bound =
                     upperInclusive
                     ? .inclusive(upper) : .exclusive(upper)
-                self = .range(Version.Range(lowerBound: lowerBound, upperBound: upperBound))
+                self = .range(Version.Range(lower: lowerBound, upper: upperBound))
 
             case .exact:
                 let version = try Package.Manifest._parseSemantic(container.decode(Swift::String.self, forKey: .version))
@@ -72,13 +72,13 @@
             case .range(let range):
                 try container.encode(Kind.range, forKey: .kind)
                 try Self.encodeBound(
-                    range.lowerBound,
+                    range.lower,
                     into: &container,
                     value: .lower,
                     flag: .lowerInclusive
                 )
                 try Self.encodeBound(
-                    range.upperBound,
+                    range.upper,
                     into: &container,
                     value: .upper,
                     flag: .upperInclusive

@@ -133,11 +133,11 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
             Issue.record("expected .range requirement, got \(requirement)")
             return
         }
-        switch r.lowerBound {
+        switch r.lower {
         case .inclusive(let v): #expect(v == Version.Semantic(major: 1, minor: 8, patch: 0))
         default: Issue.record("expected inclusive lower bound")
         }
-        switch r.upperBound {
+        switch r.upper {
         case .exclusive(let v): #expect(v == Version.Semantic(major: 2, minor: 0, patch: 0))
         default: Issue.record("expected exclusive upper bound")
         }
@@ -390,26 +390,26 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
         }
         #expect(
             decodedRequirement
-                == .range(Version.Range(lowerBound: .inclusive(lower), upperBound: .exclusive(upper)))
+                == .range(Version.Range(lower: .inclusive(lower), upper: .exclusive(upper)))
         )
     }
 
     @Test(arguments: [
         Version.Range<Version.Semantic>(
-            lowerBound: .unbounded,
-            upperBound: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
+            lower: .unbounded,
+            upper: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
         ),
         Version.Range<Version.Semantic>(
-            lowerBound: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
-            upperBound: .unbounded
+            lower: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
+            upper: .unbounded
         ),
         Version.Range<Version.Semantic>(
-            lowerBound: .exclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
-            upperBound: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
+            lower: .exclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
+            upper: .exclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
         ),
         Version.Range<Version.Semantic>(
-            lowerBound: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
-            upperBound: .inclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
+            lower: .inclusive(Version.Semantic(major: 1, minor: 0, patch: 0)),
+            upper: .inclusive(Version.Semantic(major: 2, minor: 0, patch: 0))
         ),
     ])
     func `encoding a manifest range the wire format cannot hold throws`(range: Version.Range<Version.Semantic>) {

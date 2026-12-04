@@ -24,8 +24,8 @@ extension Package.Manifest {
                 self.init(exact: [version.description])
 
             case .range(let r):
-                guard case .inclusive(let lower) = r.lowerBound,
-                    case .exclusive(let upper) = r.upperBound
+                guard case .inclusive(let lower) = r.lower,
+                    case .exclusive(let upper) = r.upper
                 else {
                     throw EncodingError.invalidValue(
                         requirement,

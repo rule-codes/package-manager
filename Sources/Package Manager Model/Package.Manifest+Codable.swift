@@ -18,7 +18,7 @@
             let toolsVersion: Version.Tools
             var toolsInput = [Byte](utf8: toolsWire._version)[...]
             let parsedTools: Version.Tools?
-            do throws(Version.Tools.ParserError) {
+            do throws(Version.Tools.Parser.Error) {
                 parsedTools = try Version.Tools.parser.parse(&toolsInput)
             } catch {
                 parsedTools = nil
@@ -97,7 +97,7 @@
         ) throws -> Version.Semantic {
             var input = [Byte](utf8: string)[...]
             let semantic: Version.Semantic
-            do throws(Version.Semantic.ParserError) {
+            do throws(Version.Semantic.Parser.Error) {
                 semantic = try Version.Semantic.parser.parse(&input)
             } catch {
                 throw DecodingError.dataCorrupted(

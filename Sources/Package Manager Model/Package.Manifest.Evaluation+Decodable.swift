@@ -23,7 +23,7 @@
             let toolsVersion: Version.Tools
             var toolsInput = [Byte](utf8: toolsWire._version)[...]
             let parsedTools: Version.Tools?
-            do throws(Version.Tools.ParserError) {
+            do throws(Version.Tools.Parser.Error) {
                 parsedTools = try Version.Tools.parser.parse(&toolsInput)
             } catch {
                 parsedTools = nil

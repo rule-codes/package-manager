@@ -5,8 +5,8 @@ public func ..< (
 ) -> Package.Requirement {
     .range(
         Version.Range(
-            lowerBound: .inclusive(lower),
-            upperBound: .exclusive(upper)
+            lower: .inclusive(lower),
+            upper: .exclusive(upper)
         )
     )
 }

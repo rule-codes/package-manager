@@ -443,7 +443,7 @@ extension Package.Manager {
     private func tools(_ value: Swift.String) throws(JSON.Error) -> Version.Tools {
         var input = [Byte](utf8: value)[...]
         let parsed: Version.Tools?
-        do throws(Version.Tools.ParserError) {
+        do throws(Version.Tools.Parser.Error) {
             parsed = try Version.Tools.parser.parse(&input)
         } catch {
             parsed = nil
@@ -457,7 +457,7 @@ extension Package.Manager {
     private func semantic(_ value: Swift.String) throws(JSON.Error) -> Version.Semantic {
         var input = [Byte](utf8: value)[...]
         let parsed: Version.Semantic?
-        do throws(Version.Semantic.ParserError) {
+        do throws(Version.Semantic.Parser.Error) {
             parsed = try Version.Semantic.parser.parse(&input)
         } catch {
             parsed = nil
