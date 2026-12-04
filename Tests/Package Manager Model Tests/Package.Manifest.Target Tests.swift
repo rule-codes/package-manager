@@ -162,36 +162,36 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable Round-Trip` {
     @Test
-    func `Target.Dependency.product round-trips through JSON`() throws {
-        let dependency: Target.Dependency = .product(
+    func `Package.Manifest.Target.Dependency.product round-trips through JSON`() throws {
+        let dependency: Package.Manifest.Target.Dependency = .product(
             name: "ArgumentParser",
             package: "swift-argument-parser"
         )
         let encoded = try JSONEncoder().encode(dependency)
         let decoded = try JSONDecoder().decode(
-            Target.Dependency.self,
+            Package.Manifest.Target.Dependency.self,
             from: encoded
         )
         #expect(decoded == dependency)
     }
 
     @Test
-    func `Target.Dependency.target round-trips through JSON`() throws {
-        let dependency: Target.Dependency = .target(name: "SiblingTarget")
+    func `Package.Manifest.Target.Dependency.target round-trips through JSON`() throws {
+        let dependency: Package.Manifest.Target.Dependency = .target(name: "SiblingTarget")
         let encoded = try JSONEncoder().encode(dependency)
         let decoded = try JSONDecoder().decode(
-            Target.Dependency.self,
+            Package.Manifest.Target.Dependency.self,
             from: encoded
         )
         #expect(decoded == dependency)
     }
 
     @Test
-    func `Target.Dependency.byName round-trips through JSON`() throws {
-        let dependency: Target.Dependency = .byName("Foo")
+    func `Package.Manifest.Target.Dependency.byName round-trips through JSON`() throws {
+        let dependency: Package.Manifest.Target.Dependency = .byName("Foo")
         let encoded = try JSONEncoder().encode(dependency)
         let decoded = try JSONDecoder().decode(
-            Target.Dependency.self,
+            Package.Manifest.Target.Dependency.self,
             from: encoded
         )
         #expect(decoded == dependency)
@@ -200,23 +200,23 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
     @Test
-    func `Target.Kind has all seven SwiftPM kinds`() {
+    func `Package.Manifest.Target.Kind has all seven SwiftPM kinds`() {
 
-        #expect(Target.Kind.allCases.count == 7)
-        #expect(Target.Kind.allCases.contains(.regular))
-        #expect(Target.Kind.allCases.contains(.executable))
-        #expect(Target.Kind.allCases.contains(.test))
-        #expect(Target.Kind.allCases.contains(.plugin))
-        #expect(Target.Kind.allCases.contains(.binary))
-        #expect(Target.Kind.allCases.contains(.system))
-        #expect(Target.Kind.allCases.contains(.macro))
+        #expect(Package.Manifest.Target.Kind.allCases.count == 7)
+        #expect(Package.Manifest.Target.Kind.allCases.contains(.regular))
+        #expect(Package.Manifest.Target.Kind.allCases.contains(.executable))
+        #expect(Package.Manifest.Target.Kind.allCases.contains(.test))
+        #expect(Package.Manifest.Target.Kind.allCases.contains(.plugin))
+        #expect(Package.Manifest.Target.Kind.allCases.contains(.binary))
+        #expect(Package.Manifest.Target.Kind.allCases.contains(.system))
+        #expect(Package.Manifest.Target.Kind.allCases.contains(.macro))
     }
 
     @Test
-    func `Product.LibraryType has three SwiftPM link kinds`() {
-        #expect(Product.LibraryType.allCases.count == 3)
-        #expect(Product.LibraryType.static.rawValue == "static")
-        #expect(Product.LibraryType.dynamic.rawValue == "dynamic")
-        #expect(Product.LibraryType.automatic.rawValue == "automatic")
+    func `Package.Manifest.Product.Linkage has three SwiftPM link kinds`() {
+        #expect(Package.Manifest.Product.Linkage.allCases.count == 3)
+        #expect(Package.Manifest.Product.Linkage.static.rawValue == "static")
+        #expect(Package.Manifest.Product.Linkage.dynamic.rawValue == "dynamic")
+        #expect(Package.Manifest.Product.Linkage.automatic.rawValue == "automatic")
     }
 }

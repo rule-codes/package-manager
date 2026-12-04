@@ -1,5 +1,5 @@
 #if !hasFeature(Embedded)
-    extension Package.SupportedPlatform: Codable {
+    extension Package.Platform.Deployment: Codable {
         private enum CodingKeys: Swift::String, CodingKey {
             case platformName
             case version

@@ -26,26 +26,26 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable Round-Trip` {
     @Test
-    func `SupportedPlatform round-trips through JSON`() throws {
-        let supported = Package.SupportedPlatform(platform: .macOS, version: Version.Tools(major: 26, minor: 0))
+    func `Package.Platform.Deployment round-trips through JSON`() throws {
+        let supported = Package.Platform.Deployment(platform: .macOS, version: Version.Tools(major: 26, minor: 0))
         let encoded = try JSONEncoder().encode(supported)
-        let decoded = try JSONDecoder().decode(Package.SupportedPlatform.self, from: encoded)
+        let decoded = try JSONDecoder().decode(Package.Platform.Deployment.self, from: encoded)
         #expect(decoded == supported)
     }
 
     @Test
-    func `SupportedPlatform decodes dump-package wire shape`() throws {
+    func `Package.Platform.Deployment decodes dump-package wire shape`() throws {
         let json = """
             {"options": [], "platformName": "macos", "version": "26.0"}
             """
         let data = try #require(json.data(using: .utf8))
-        let supported = try JSONDecoder().decode(Package.SupportedPlatform.self, from: data)
+        let supported = try JSONDecoder().decode(Package.Platform.Deployment.self, from: data)
         #expect(supported.platform == .macOS)
         #expect(supported.version == Version.Tools(major: 26, minor: 0))
     }
 
     @Test
-    func `SupportedPlatform array decodes from dump-package platforms[]`() throws {
+    func `Package.Platform.Deployment array decodes from dump-package platforms[]`() throws {
         let json = """
             [
               {"options": [], "platformName": "macos", "version": "26.0"},
@@ -54,7 +54,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
             ]
             """
         let data = try #require(json.data(using: .utf8))
-        let platforms = try JSONDecoder().decode([Package.SupportedPlatform].self, from: data)
+        let platforms = try JSONDecoder().decode([Package.Platform.Deployment].self, from: data)
         #expect(platforms.count == 3)
         #expect(platforms[0].platform == .macOS)
         #expect(platforms[1].platform == .iOS)

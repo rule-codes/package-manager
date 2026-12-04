@@ -1,4 +1,4 @@
-extension Target {
+extension Package.Manifest.Target {
 
     public enum Kind: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
 

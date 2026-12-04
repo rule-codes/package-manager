@@ -52,7 +52,7 @@
                     forKey: .targets
                 ) ?? []
             let platforms = try container.decodeIfPresent(
-                [Package.SupportedPlatform].self,
+                [Package.Platform.Deployment].self,
                 forKey: .platforms
             )
 
@@ -94,7 +94,7 @@
 
         internal static func _parseSemantic(
             _ string: Swift::String
-        ) throws -> Version.Semantic {
+        ) throws(DecodingError) -> Version.Semantic {
             var input = [Byte](utf8: string)[...]
             let semantic: Version.Semantic
             do throws(Version.Semantic.Parser.Error) {
@@ -120,7 +120,7 @@
 
         internal static func _parseIdentity(
             _ string: Swift::String
-        ) throws -> Package.Identity {
+        ) throws(DecodingError) -> Package.Identity {
 
             guard let dot = string.firstIndex(of: ".") else {
                 throw DecodingError.dataCorrupted(

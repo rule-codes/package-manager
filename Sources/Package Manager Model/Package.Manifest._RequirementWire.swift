@@ -56,29 +56,29 @@ extension Package.Manifest {
                 self.init(range: [_RangeBounds(lowerBound: v.description, upperBound: upper)])
             }
         }
+    }
+}
 
-        func toRequirement() throws -> Package.Requirement {
-            if let v = exact?.first {
-                return .exact(try _parseSemantic(v))
-            }
-            if let bounds = range?.first {
-                let lower = try _parseSemantic(bounds.lowerBound)
-                let upper = try _parseSemantic(bounds.upperBound)
-                return lower..<upper
-            }
-            if let name = branch?.first {
-                return .branch(name)
-            }
-            if let sha = revision?.first {
-                return .revision(sha)
-            }
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(
-                    codingPath: [],
-                    debugDescription: "Requirement matched none of exact/range/branch/revision"
+extension Package.Requirement {
+
+    /// The requirement a `dump-package` record holds.
+    internal init(_ wire: Package.Manifest._RequirementWire) throws(DecodingError) {
+        self =
+            if let version = wire.exact?.first {
+                .exact(try Package.Manifest._parseSemantic(version))
+            } else if let bounds = wire.range?.first {
+                try Package.Manifest._parseSemantic(bounds.lowerBound)..<Package.Manifest._parseSemantic(bounds.upperBound)
+            } else if let name = wire.branch?.first {
+                .branch(name)
+            } else if let sha = wire.revision?.first {
+                .revision(sha)
+            } else {
+                throw DecodingError.dataCorrupted(
+                    DecodingError.Context(
+                        codingPath: [],
+                        debugDescription: "Requirement matched none of exact/range/branch/revision"
+                    )
                 )
-            )
-        }
-
+            }
     }
 }

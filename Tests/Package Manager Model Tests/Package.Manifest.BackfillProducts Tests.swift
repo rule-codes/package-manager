@@ -236,7 +236,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
                 )
             ],
             platforms: [
-                Package.SupportedPlatform(platform: .macOS, version: Version.Tools(major: 26, minor: 0))
+                Package.Platform.Deployment(platform: .macOS, version: Version.Tools(major: 26, minor: 0))
             ]
         )
         let encoded = try JSONEncoder().encode(manifest)

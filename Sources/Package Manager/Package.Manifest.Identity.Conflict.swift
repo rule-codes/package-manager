@@ -22,7 +22,7 @@ extension Package.Manifest.Identity.Conflict {
     ) -> [Entry] {
         let code = Package.Manifest.Source.code(in: manifest)
         return Package.Manifest.Clause.all(in: code).compactMap { clause in
-            clause.declaredURL.map {
+            clause.declared.url.map {
                 Entry(url: $0, document: document, source: .manifest)
             }
         }

@@ -31,16 +31,16 @@ extension `Package.Manifest.Clause Tests`.Test.Unit {
     func `all finds every package clause in source order`() {
         let clauses = Package.Manifest.Clause.all(in: Self.manifest)
         #expect(clauses.count == 3)
-        #expect(clauses[0].declaredURL?.text == "https://github.com/foo/swift-alpha.git")
-        #expect(clauses[1].declaredURL?.text == "https://github.com/foo/swift-beta.git")
-        #expect(clauses[2].declaredPath == "../swift-gamma")
+        #expect(clauses[0].declared.url?.text == "https://github.com/foo/swift-alpha.git")
+        #expect(clauses[1].declared.url?.text == "https://github.com/foo/swift-beta.git")
+        #expect(clauses[2].declared.path == "../swift-gamma")
     }
 
     @Test
     func `nested parentheses in a requirement do not close the clause early`() {
         let clauses = Package.Manifest.Clause.all(in: Self.manifest)
         #expect(clauses[1].text.hasSuffix("(from: \"1.0.0\"))"))
-        #expect(clauses[1].declaredURL?.text == "https://github.com/foo/swift-beta.git")
+        #expect(clauses[1].declared.url?.text == "https://github.com/foo/swift-beta.git")
     }
 
     @Test
@@ -48,7 +48,7 @@ extension `Package.Manifest.Clause Tests`.Test.Unit {
         let source =
             #"dependencies: [.package (url: "https://example.com/swift-alpha.git", branch: "main")]"#
         #expect(
-            Package.Manifest.Clause.all(in: source).first?.declaredURL?.text
+            Package.Manifest.Clause.all(in: source).first?.declared.url?.text
                 == "https://example.com/swift-alpha.git"
         )
     }
@@ -59,7 +59,7 @@ extension `Package.Manifest.Clause Tests`.Test.Unit {
             // .package(url: "https://github.com/swift-molecules/ignored.git", branch: "feature")
             .package(url: "https://github.com/swift-molecules/swift-alpha.git", branch: "main")
             """
-        let facts = Package.Manifest.Dependency.SourceControl.all(
+        let facts = Package.Manifest.Dependency.Repository.all(
             in: source,
             document: "Package.swift"
         )
@@ -77,7 +77,7 @@ extension `Package.Manifest.Clause Tests`.Test.Unit {
     @Test
     func `url locates the clause by derived identity`() {
         let clause = Package.Manifest.Clause.url(identity: "swift-beta", in: Self.manifest)
-        #expect(clause?.declaredURL?.text == "https://github.com/foo/swift-beta.git")
+        #expect(clause?.declared.url?.text == "https://github.com/foo/swift-beta.git")
     }
 
     @Test
@@ -120,7 +120,7 @@ extension `Package.Manifest.Clause Tests`.Test.`Edge Case` {
     func `a parenthesis inside a quoted path does not truncate the clause`() {
         let source = "deps: [.package(path: \"/tmp/a(b)/swift-x\")]"
         let clause = Package.Manifest.Clause.all(in: source).first
-        #expect(clause?.declaredPath == "/tmp/a(b)/swift-x")
+        #expect(clause?.declared.path == "/tmp/a(b)/swift-x")
         #expect(clause?.text == ".package(path: \"/tmp/a(b)/swift-x\")")
     }
 
@@ -135,8 +135,8 @@ extension `Package.Manifest.Clause Tests`.Test.`Edge Case` {
         let url = Package.Manifest.Clause.all(
             in: ".package(url: \"https://e.com/x.git\", branch: \"main\")"
         ).first
-        #expect(url?.declaredPath == nil)
+        #expect(url?.declared.path == nil)
         let path = Package.Manifest.Clause.all(in: ".package(path: \"/x\")").first
-        #expect(path?.declaredURL == nil)
+        #expect(path?.declared.url == nil)
     }
 }

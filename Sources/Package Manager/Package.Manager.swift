@@ -192,19 +192,36 @@ extension Package.Manager {
         try run(["package", "edit", identity, "--path", path.string], at: directory, timeout: timeout)
     }
 
+    /// `swift package unedit`: the dependency `identity` goes back to its resolved checkout. With `changes: .kept`,
+    /// SwiftPM refuses while the edited checkout has uncommitted or unpushed changes; with `.discarded` it unedits all
+    /// the same (`--force`), and those changes no longer reach the build.
     public func unedit(
         _ identity: Swift.String,
         at directory: File.Directory,
-        force: Swift.Bool = false,
+        changes: Changes = .kept,
         timeout: Swift.Duration = .seconds(120)
     ) throws(Error) {
-        try run(
-            force
-                ? ["package", "unedit", "--force", identity]
-                : ["package", "unedit", identity],
-            at: directory,
-            timeout: timeout
-        )
+        let arguments: [Swift.String] =
+            switch changes {
+            case .kept: ["package", "unedit", identity]
+            case .discarded: ["package", "unedit", "--force", identity]
+            }
+        try run(arguments, at: directory, timeout: timeout)
+    }
+
+    @_disfavoredOverload
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: unedit($0, at: $1, changes: $2 ? .discarded : .kept, timeout: $3)"
+    )
+    public func unedit(
+        _ identity: Swift.String,
+        at directory: File.Directory,
+        force: Swift.Bool,
+        timeout: Swift.Duration = .seconds(120)
+    ) throws(Error) {
+        try unedit(identity, at: directory, changes: force ? .discarded : .kept, timeout: timeout)
     }
 }
 
@@ -374,15 +391,15 @@ extension Package.Manager {
         if let record = json["sourceControl"].array?.first {
             let identity = try string(record["identity"], key: "sourceControl.identity")
             let remotes = record["location"]["remote"].array ?? []
-            let value: Swift.String
-            if let remote = remotes.first {
-                value = try string(
-                    remote["urlString"],
-                    key: "sourceControl.location.remote.urlString"
-                )
-            } else {
-                value = ""
-            }
+            let value: Swift.String =
+                if let remote = remotes.first {
+                    try string(
+                        remote["urlString"],
+                        key: "sourceControl.location.remote.urlString"
+                    )
+                } else {
+                    ""
+                }
             let uri: URI
             do throws(IETF.RFC.`3986`.Error) {
                 uri = try URI(value)

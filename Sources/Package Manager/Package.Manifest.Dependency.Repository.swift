@@ -1,6 +1,8 @@
 extension Package.Manifest.Dependency {
 
-    public struct SourceControl: Swift.Sendable, Swift.Hashable {
+    /// A dependency on a source-control repository, as a `.package(url:)` clause of a manifest declares it: where the
+    /// repository is, the branch the clause names, if any, and the document the clause is in.
+    public struct Repository: Swift.Sendable, Swift.Hashable {
         public let url: Location
         public let branch: Swift.String?
         public let document: Swift.String
@@ -13,7 +15,7 @@ extension Package.Manifest.Dependency {
     }
 }
 
-extension Package.Manifest.Dependency.SourceControl {
+extension Package.Manifest.Dependency.Repository {
 
     public static func all(
         in source: Swift.String,
@@ -21,8 +23,8 @@ extension Package.Manifest.Dependency.SourceControl {
     ) -> [Self] {
         Package.Manifest.Clause.all(in: Package.Manifest.Source.code(in: source)).compactMap {
             clause in
-            clause.declaredURL.map {
-                Self(url: $0, branch: clause.declaredBranch, document: document)
+            clause.declared.url.map {
+                Self(url: $0, branch: clause.declared.branch, document: document)
             }
         }
     }

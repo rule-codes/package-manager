@@ -55,31 +55,14 @@ extension Package.Manifest.Clause {
         in source: Swift.String
     ) -> Self? {
         all(in: source).first { clause in
-            guard let url = clause.declaredURL else { return false }
+            guard let url = clause.declared.url else { return false }
             return Self.identity(ofURL: url) == identity
         }
     }
 
-    public var declaredURL: Package.Manifest.Dependency.Location? {
-        Self.declaredURL(in: text)
-    }
-
-    // swift-linter:disable:next raw concept
-    // REASON: a .package(path:) argument as a manifest spells it, usually relative, read back and never opened here; looked at Path::Path, which refuses the empty text a clause may hold, and Package.Dependency.Source.path, which holds this same text raw in Package_Manager_Model.
-    public var declaredPath: Swift.String? {
-        Self.declaredPath(in: text)
-    }
-
-    public var declaredBranch: Swift.String? {
-        Self.quoted(after: "branch:", in: text)
-    }
-
-    public static func declaredURL(in text: Swift.String) -> Package.Manifest.Dependency.Location? {
-        quoted(after: "url:", in: text).flatMap { Package.Manifest.Dependency.Location($0) }
-    }
-
-    public static func declaredPath(in text: Swift.String) -> Swift.String? {
-        quoted(after: "path:", in: text)
+    /// What the clause declares, read from its text by argument label: `clause.declared.url`.
+    public var declared: Declared {
+        Declared(text)
     }
 
     public func replacing(
@@ -106,23 +89,6 @@ extension Package.Manifest.Clause {
 }
 
 extension Package.Manifest.Clause {
-
-    private static func quoted(after label: Swift.String, in text: Swift.String) -> Swift.String? {
-        let bytes = [Swift.UInt8](text.utf8)
-        let needle = [Swift.UInt8](label.utf8)
-        let located = firstIndex(of: needle, in: bytes, from: 0)
-        guard let labelStart = located else { return nil }
-
-        let quote = Swift.UInt8(ascii: "\"" as Swift.Unicode.Scalar)
-        var index = labelStart + needle.count
-        while index < bytes.count, bytes[index] != quote { index += 1 }
-        guard index < bytes.count else { return nil }
-        let open = index + 1
-        var close = open
-        while close < bytes.count, bytes[close] != quote { close += 1 }
-        guard close < bytes.count else { return nil }
-        return Swift.String(decoding: bytes[open..<close], as: Swift.UTF8.self)
-    }
 
     private static func closingParen(in bytes: [Swift.UInt8], after start: Swift.Int) -> Swift.Int? {
         let quote = Swift.UInt8(ascii: "\"" as Swift.Unicode.Scalar)
@@ -162,7 +128,7 @@ extension Package.Manifest.Clause {
         return nil
     }
 
-    private static func firstIndex(
+    internal static func firstIndex(
         of needle: [Swift.UInt8],
         in haystack: [Swift.UInt8],
         from: Swift.Int
@@ -179,5 +145,35 @@ extension Package.Manifest.Clause {
             start += 1
         }
         return nil
+    }
+}
+
+extension Package.Manifest.Clause {
+
+    @available(*, deprecated, renamed: "declared.url")
+    public var declaredURL: Package.Manifest.Dependency.Location? {
+        declared.url
+    }
+
+    @available(*, deprecated, renamed: "declared.path")
+    // swift-linter:disable:next raw concept
+    // REASON: the forwarder of `declared.path`, which holds the same text; see there.
+    public var declaredPath: Swift.String? {
+        declared.path
+    }
+
+    @available(*, deprecated, renamed: "declared.branch")
+    public var declaredBranch: Swift.String? {
+        declared.branch
+    }
+
+    @available(*, deprecated, message: "rewrite: Package.Manifest.Clause.Declared($0).url")
+    public static func declaredURL(in text: Swift.String) -> Package.Manifest.Dependency.Location? {
+        Declared(text).url
+    }
+
+    @available(*, deprecated, message: "rewrite: Package.Manifest.Clause.Declared($0).path")
+    public static func declaredPath(in text: Swift.String) -> Swift.String? {
+        Declared(text).path
     }
 }

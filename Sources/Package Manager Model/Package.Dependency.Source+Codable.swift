@@ -21,7 +21,7 @@ internal import URI
             case .url:
                 let urlString = try container.decode(Swift::String.self, forKey: .url)
                 let url: URI
-                do {
+                do throws(IETF.RFC.`3986`.Error) {
                     url = try URI(urlString)
                 } catch {
                     throw DecodingError.dataCorruptedError(

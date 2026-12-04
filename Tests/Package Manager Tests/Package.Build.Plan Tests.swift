@@ -54,8 +54,8 @@ extension `Package.Manager Tests` {
 
         @Test
         func `a changed path no source list holds refuses as unlisted`() throws {
-            let fixture = try EvaluationFixture.make()
-            defer { EvaluationFixture.remove(fixture.root) }
+            let fixture = try Fixture.make()
+            defer { Fixture.remove(fixture.root) }
             let plan = try #require(Self.plan(in: fixture.root))
 
             let replay = try plan.replay(changed: [fixture.package + "/Package.swift"], product: "tool")
@@ -65,8 +65,8 @@ extension `Package.Manager Tests` {
 
         @Test
         func `a source list's paths with spaces are listed in the form Swift Build writes them`() throws {
-            let fixture = try EvaluationFixture.make()
-            defer { EvaluationFixture.remove(fixture.root) }
+            let fixture = try Fixture.make()
+            defer { Fixture.remove(fixture.root) }
             let plan = try #require(Self.plan(in: fixture.root))
 
             let escaped = try plan.replay(changed: [fixture.root + "/Sources/Value Sources/One.swift"], product: "absent")
@@ -78,8 +78,8 @@ extension `Package.Manager Tests` {
 
         @Test
         func `a task store in both of its encodings gives the plan its command lines give`() throws {
-            let fixture = try EvaluationFixture.make()
-            defer { EvaluationFixture.remove(fixture.root) }
+            let fixture = try Fixture.make()
+            defer { Fixture.remove(fixture.root) }
             let out = fixture.package + "/.build/out"
             let commands = Self.commands(in: out).filter { $0.first != "Ld" }
             var store: [Byte] = []
@@ -105,8 +105,8 @@ extension `Package.Manager Tests` {
                 }
             }
             let data = out + "/Intermediates.noindex/XCBuildData/plan.xcbuilddata"
-            #expect(EvaluationFixture.directory(at: data))
-            #expect(EvaluationFixture.write(store.map(\.bitPattern), to: data + "/task-store.msgpack"))
+            #expect(Fixture.directory(at: data))
+            #expect(Fixture.write(store.map(\.bitPattern), to: data + "/task-store.msgpack"))
             let directory = try File.Directory(validating: fixture.package)
 
             let read = Package.Build.Plan(product: "tool", at: directory, configuration: .debug)
@@ -120,8 +120,8 @@ extension `Package.Manager Tests` {
 
         @Test
         func `of two task stores the plan is read from the one the build used last, whichever was written last`() throws {
-            let fixture = try EvaluationFixture.make()
-            defer { EvaluationFixture.remove(fixture.root) }
+            let fixture = try Fixture.make()
+            defer { Fixture.remove(fixture.root) }
             let out = fixture.package + "/.build/out"
             let data = out + "/Intermediates.noindex/XCBuildData"
             let plain = Self.commands(in: out).filter { $0.first != "Ld" && $0.first != "/usr/bin/codesign" }
@@ -136,13 +136,13 @@ extension `Package.Manager Tests` {
                         store += Msgpack.Value.array(command.map { .array([.integer(0), .binary($0.utf8.map { Byte(bitPattern: $0) })]) }).bytes
                     }
                 }
-                #expect(EvaluationFixture.directory(at: data + "/" + name + ".xcbuilddata"))
-                #expect(EvaluationFixture.write(store.map(\.bitPattern), to: data + "/" + name + ".xcbuilddata/task-store.msgpack"))
+                #expect(Fixture.directory(at: data + "/" + name + ".xcbuilddata"))
+                #expect(Fixture.write(store.map(\.bitPattern), to: data + "/" + name + ".xcbuilddata/task-store.msgpack"))
             }
             let directory = try File.Directory(validating: fixture.package)
-            #expect(EvaluationFixture.write("bbbb\naaaa\n", to: data + "/prior-build-descriptions.txt"))
+            #expect(Fixture.write("bbbb\naaaa\n", to: data + "/prior-build-descriptions.txt"))
             #expect(Package.Build.Plan(product: "tool", at: directory) == Package.Build.Plan(commands: coloured, directory: directory))
-            #expect(EvaluationFixture.write("bbbb\naaaa\nbbbb\n", to: data + "/prior-build-descriptions.txt"))
+            #expect(Fixture.write("bbbb\naaaa\nbbbb\n", to: data + "/prior-build-descriptions.txt"))
             #expect(Package.Build.Plan(product: "tool", at: directory) == Package.Build.Plan(commands: plain, directory: directory))
         }
 
@@ -154,7 +154,7 @@ extension `Package.Manager Tests` {
             } catch {
                 return nil
             }
-            guard EvaluationFixture.directory(at: intermediates) else { return nil }
+            guard Fixture.directory(at: intermediates) else { return nil }
             let sources = root + "/Sources/Value Sources"
             #if os(Windows)
                 let list = """
@@ -169,7 +169,7 @@ extension `Package.Manager Tests` {
 
                     """
             #endif
-            #expect(EvaluationFixture.write(list, to: intermediates + "/Value.SwiftFileList"))
+            #expect(Fixture.write(list, to: intermediates + "/Value.SwiftFileList"))
             return Package.Build.Plan(commands: commands(in: root), directory: directory)
         }
     }

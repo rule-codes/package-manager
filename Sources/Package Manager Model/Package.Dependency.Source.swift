@@ -1,5 +1,17 @@
 public import URI
 
+extension Package.Dependency {
+
+    public enum Source: Swift::Sendable, Swift::Hashable {
+
+        case path(Swift::String)
+
+        case url(URI, Package.Requirement)
+
+        case registry(Package.Identity, Package.Requirement)
+    }
+}
+
 extension Package.Dependency.Source {
 
     @inlinable

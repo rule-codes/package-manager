@@ -1,25 +1,36 @@
 import Foundation
 
-enum EvaluationFixture {
+enum Fixture {
 
-    static func make() throws -> (root: Swift.String, package: Swift.String, scratch: Swift.String) {
+    /// A failure of Foundation's file system calls, which throw untyped.
+    struct Failure: Swift.Error {
+        let underlying: any Swift.Error
+    }
+
+    static func make() throws(Failure) -> (root: Swift.String, package: Swift.String, scratch: Swift.String) {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let package = root.appending(path: "fixture")
         let scratch = root.appending(path: "scratch")
-        try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
-        try Data(
-            """
-            // swift-tools-version: 6.4
-            import PackageDescription
+        do {
+            try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
+            try Data(
+                """
+                // swift-tools-version: 6.4
+                import PackageDescription
 
-            let package = Package(name: "fixture")
-            """.utf8
-        ).write(to: package.appending(path: "Package.swift"))
+                let package = Package(name: "fixture")
+                """.utf8
+            ).write(to: package.appending(path: "Package.swift"))
+        } catch {
+            throw Failure(underlying: error)
+        }
         return (root.path, package.path, scratch.path)
     }
 
     static func remove(_ path: Swift.String) {
-        try? FileManager.default.removeItem(atPath: path)
+        do {
+            try FileManager.default.removeItem(atPath: path)
+        } catch {}
     }
 
     static func exists(_ path: Swift.String) -> Bool {
@@ -46,9 +57,13 @@ enum EvaluationFixture {
         FileManager.default.createFile(atPath: path, contents: Data(bytes))
     }
 
-    static func executable(at path: Swift.String, script: Swift.String) throws {
-        try Data(script.utf8).write(to: URL(fileURLWithPath: path))
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+    static func executable(at path: Swift.String, script: Swift.String) throws(Failure) {
+        do {
+            try Data(script.utf8).write(to: URL(fileURLWithPath: path))
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+        } catch {
+            throw Failure(underlying: error)
+        }
     }
 
     /// A copy of the Replay fixture in a new temporary directory, and where its executable is built.

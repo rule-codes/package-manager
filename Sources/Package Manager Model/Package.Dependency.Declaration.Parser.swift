@@ -349,13 +349,9 @@ extension Package.Dependency.Declaration.Parser {
         quotes: Swift::Int
     ) -> Swift::Bool {
         guard index + quotes + hashes <= bytes.count else { return false }
-        for offset in 0..<quotes where bytes[index + offset] != 0x22 {
-            return false
-        }
-        for offset in 0..<hashes where bytes[index + quotes + offset] != 0x23 {
-            return false
-        }
-        return true
+        let closing = index + quotes
+        return bytes[index..<closing].allSatisfy { $0 == 0x22 }
+            && bytes[closing..<(closing + hashes)].allSatisfy { $0 == 0x23 }
     }
 
     private static func identifierHead(_ byte: UInt8) -> Swift::Bool {

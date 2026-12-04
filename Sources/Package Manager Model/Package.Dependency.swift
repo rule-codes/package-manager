@@ -4,15 +4,6 @@ extension Package {
 
     public struct Dependency: Swift::Sendable, Swift::Hashable {
 
-        public enum Source: Swift::Sendable, Swift::Hashable {
-
-            case path(Swift::String)
-
-            case url(URI, Package.Requirement)
-
-            case registry(Package.Identity, Package.Requirement)
-        }
-
         public let source: Source
 
         public let name: Package.Name

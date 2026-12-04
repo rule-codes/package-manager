@@ -4,13 +4,13 @@ extension Package.Manifest {
 
         public let name: Package::Product.Name
 
-        public let kind: Package::Product.Kind
+        public let kind: Kind
 
         public let targets: [Package::Target.Name]
 
         public init(
             name: Package::Product.Name,
-            kind: Package::Product.Kind,
+            kind: Kind,
             targets: [Package::Target.Name]
         ) {
             self.name = name

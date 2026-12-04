@@ -30,7 +30,7 @@ extension Package.Dependency.Evaluation {
 #if !hasFeature(Embedded)
     extension Package.Dependency.Evaluation: Decodable {
         public init(from decoder: any Decoder) throws {
-            self = try .init(Package.Manifest.Evaluation._DependencyWire(from: decoder))
+            try self.init(Package.Manifest.Evaluation._DependencyWire(from: decoder))
         }
     }
 

@@ -46,8 +46,8 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
     @Test
-    func `Target.Dependency.product carries name and package`() {
-        let dependency: Target.Dependency = .product(name: "Bar", package: "swift-bar")
+    func `Package.Manifest.Target.Dependency.product carries name and package`() {
+        let dependency: Package.Manifest.Target.Dependency = .product(name: "Bar", package: "swift-bar")
         guard case .product(let name, let package) = dependency else {
             Issue.record("expected .product case")
             return
@@ -57,8 +57,8 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
     }
 
     @Test
-    func `Target.Dependency.target carries name`() {
-        let dependency: Target.Dependency = .target(name: "OtherTarget")
+    func `Package.Manifest.Target.Dependency.target carries name`() {
+        let dependency: Package.Manifest.Target.Dependency = .target(name: "OtherTarget")
         guard case .target(let name) = dependency else {
             Issue.record("expected .target case")
             return
@@ -67,8 +67,8 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
     }
 
     @Test
-    func `Target.Dependency.byName carries literal string`() {
-        let dependency: Target.Dependency = .byName("LooseLiteralForm")
+    func `Package.Manifest.Target.Dependency.byName carries literal string`() {
+        let dependency: Package.Manifest.Target.Dependency = .byName("LooseLiteralForm")
         guard case .byName(let literal) = dependency else {
             Issue.record("expected .byName case")
             return
@@ -77,10 +77,10 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
     }
 
     @Test
-    func `Target.Dependency cases differ via equality`() {
-        let viaProduct: Target.Dependency = .product(name: "Foo", package: "swift-foo")
-        let viaTarget: Target.Dependency = .target(name: "Foo")
-        let viaByName: Target.Dependency = .byName("Foo")
+    func `Package.Manifest.Target.Dependency cases differ via equality`() {
+        let viaProduct: Package.Manifest.Target.Dependency = .product(name: "Foo", package: "swift-foo")
+        let viaTarget: Package.Manifest.Target.Dependency = .target(name: "Foo")
+        let viaByName: Package.Manifest.Target.Dependency = .byName("Foo")
         #expect(viaProduct != viaTarget)
         #expect(viaTarget != viaByName)
         #expect(viaProduct != viaByName)

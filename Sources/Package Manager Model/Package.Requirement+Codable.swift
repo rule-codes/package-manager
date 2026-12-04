@@ -71,18 +71,31 @@
 
             case .range(let range):
                 try container.encode(Kind.range, forKey: .kind)
-                try Self.encodeBound(
-                    range.lower,
-                    into: &container,
-                    value: .lower,
-                    flag: .lowerInclusive
-                )
-                try Self.encodeBound(
-                    range.upper,
-                    into: &container,
-                    value: .upper,
-                    flag: .upperInclusive
-                )
+                let bounds: [(Version.Range<Version.Semantic>.Bound, value: CodingKeys, flag: CodingKeys)] = [
+                    (range.lower, .lower, .lowerInclusive),
+                    (range.upper, .upper, .upperInclusive),
+                ]
+                for (bound, valueKey, flagKey) in bounds {
+                    switch bound {
+                    case .inclusive(let version):
+                        try container.encode(version.description, forKey: valueKey)
+                        try container.encode(true, forKey: flagKey)
+
+                    case .exclusive(let version):
+                        try container.encode(version.description, forKey: valueKey)
+                        try container.encode(false, forKey: flagKey)
+
+                    case .unbounded:
+                        throw EncodingError.invalidValue(
+                            bound,
+                            EncodingError.Context(
+                                codingPath: container.codingPath,
+                                debugDescription:
+                                    "unbounded range bounds are not part of the SwiftPM wire format"
+                            )
+                        )
+                    }
+                }
 
             case .exact(let version):
                 try container.encode(Kind.exact, forKey: .kind)
@@ -97,34 +110,5 @@
                 try container.encode(revision, forKey: .revision)
             }
         }
-
-        private static func encodeBound(
-            _ bound: Version.Range<Version.Semantic>.Bound,
-            into container: inout KeyedEncodingContainer<CodingKeys>,
-            value valueKey: CodingKeys,
-            flag flagKey: CodingKeys
-        ) throws {
-            switch bound {
-            case .inclusive(let version):
-                try container.encode(version.description, forKey: valueKey)
-                try container.encode(true, forKey: flagKey)
-
-            case .exclusive(let version):
-                try container.encode(version.description, forKey: valueKey)
-                try container.encode(false, forKey: flagKey)
-
-            case .unbounded:
-
-                throw EncodingError.invalidValue(
-                    bound,
-                    EncodingError.Context(
-                        codingPath: container.codingPath,
-                        debugDescription:
-                            "unbounded range bounds are not part of the SwiftPM wire format"
-                    )
-                )
-            }
-        }
-
     }
 #endif

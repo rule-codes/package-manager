@@ -1,5 +1,5 @@
 #if !hasFeature(Embedded)
-    extension Product.Kind: Codable {
+    extension Package.Manifest.Product.Kind: Codable {
         private enum CodingKeys: Swift::String, CodingKey {
             case library
             case executable
@@ -17,14 +17,14 @@
                         debugDescription: "expected single-element [String] for library link kind"
                     )
                 }
-                guard let libraryType = Product.LibraryType(rawValue: first) else {
+                guard let linkage = Package.Manifest.Product.Linkage(rawValue: first) else {
                     throw DecodingError.dataCorruptedError(
                         forKey: .library,
                         in: container,
                         debugDescription: "unknown library link kind '\(first)'"
                     )
                 }
-                self = .library(libraryType)
+                self = .library(linkage)
                 return
             }
             if container.contains(.executable) {
@@ -46,9 +46,8 @@
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             switch self {
-            case .library(let linkKind):
-
-                try container.encode([linkKind.rawValue], forKey: .library)
+            case .library(let linkage):
+                try container.encode([linkage], forKey: .library)
 
             case .executable:
                 try container.encodeNil(forKey: .executable)

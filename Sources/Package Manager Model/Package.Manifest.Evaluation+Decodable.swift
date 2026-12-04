@@ -60,7 +60,7 @@
                     forKey: .targets
                 ) ?? []
             let platforms = try container.decodeIfPresent(
-                [Package.SupportedPlatform].self,
+                [Package.Platform.Deployment].self,
                 forKey: .platforms
             )
             let traits =
@@ -127,25 +127,13 @@
             _ wire: Package.Manifest._RequirementWire,
             _ label: Swift::String
         ) throws(DecodingError) -> Package.Requirement {
-            do {
-                return try wire.toRequirement()
-            } catch let error as DecodingError {
-                throw error
-            } catch {
-                throw _corrupt("\(label).requirement is invalid: \(error)")
-            }
+            try Package.Requirement(wire)
         }
 
         internal static func _registry(
             _ token: Swift::String
         ) throws(DecodingError) -> Package.Identity {
-            do {
-                return try Package.Manifest._parseIdentity(token)
-            } catch let error as DecodingError {
-                throw error
-            } catch {
-                throw _corrupt("registry.identity '\(token)' is invalid: \(error)")
-            }
+            try Package.Manifest._parseIdentity(token)
         }
 
         internal static func _backfillProducts(

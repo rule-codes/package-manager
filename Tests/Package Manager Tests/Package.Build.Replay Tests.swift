@@ -10,17 +10,17 @@
 
             @Test
             func `a replay rebuilds a body change and refuses an interface change`() throws {
-                let fixture = try #require(EvaluationFixture.replay())
-                defer { EvaluationFixture.remove(fixture.root) }
+                let fixture = try #require(Fixture.replay())
+                defer { Fixture.remove(fixture.root) }
                 let executable = fixture.package + "/.build/out/Products/Debug/replay"
                 let directory = try File.Directory(validating: fixture.package)
                 let source = fixture.package + "/Sources/Replay Value/Value.swift"
 
                 try Package.Manager().build(product: "replay", at: directory)
-                #expect(EvaluationFixture.output(of: executable) == "42\n")
+                #expect(Fixture.output(of: executable) == "42\n")
 
                 let plan = try #require(Package.Build.Plan(product: "replay", at: directory))
-                #expect(EvaluationFixture.replace("6 * 7", with: "6 * 8", in: source))
+                #expect(Fixture.replace("6 * 7", with: "6 * 8", in: source))
                 let replay = try plan.replay(changed: [source], product: "replay")
                 guard case .rebuilt(let modules, let product, _) = replay else {
                     Issue.record("Expected a rebuild, got \(replay)")
@@ -28,10 +28,10 @@
                 }
                 #expect(modules == ["Replay_Value"])
                 #expect(product.hasSuffix("/replay/.build/out/Products/Debug/replay"))
-                #expect(EvaluationFixture.output(of: executable) == "48\n")
+                #expect(Fixture.output(of: executable) == "48\n")
 
                 #expect(
-                    EvaluationFixture.replace(
+                    Fixture.replace(
                         "    }\n}",
                         with: "    }\n\n    public static func added() -> Int { 1 }\n}",
                         in: source
@@ -42,7 +42,7 @@
                         == .refused(.interface(module: "Replay_Value"))
                 )
 
-                #expect(EvaluationFixture.replace("6 * 8", with: "6 *", in: source))
+                #expect(Fixture.replace("6 * 8", with: "6 *", in: source))
                 do throws(Package.Build.Error) {
                     _ = try plan.replay(changed: [source], product: "replay")
                     Issue.record("Expected the syntax error to fail the compile")

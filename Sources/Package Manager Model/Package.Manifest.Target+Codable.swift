@@ -13,7 +13,7 @@
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let nameString = try container.decode(Swift::String.self, forKey: .name)
             let kindRaw = try container.decode(Swift::String.self, forKey: .type)
-            guard let kind = Package::Target.Kind(rawValue: kindRaw) else {
+            guard let kind = Package.Manifest.Target.Kind(rawValue: kindRaw) else {
                 throw DecodingError.dataCorruptedError(
                     forKey: .type,
                     in: container,
@@ -25,7 +25,7 @@
                     [_DependencyWire].self,
                     forKey: .dependencies
                 ) ?? []
-            var conditions: [Package::Target.Dependency: Package.Manifest.Condition] = [:]
+            var conditions: [Package.Manifest.Target.Dependency: Package.Manifest.Condition] = [:]
             for wire in wires {
                 conditions[wire.dependency] = wire.condition
             }

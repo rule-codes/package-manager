@@ -1,12 +1,13 @@
 import File_System
 import Package_Manager
+import Path
 import Testing
 
 private enum Machine {}
 
 extension Machine {
 
-    static func checkout() throws -> File.Directory {
+    static func checkout() throws(Path::Path.Error) -> File.Directory {
         try File.Directory(validating: ".build/checkouts/swift-spm-standard")
     }
 
@@ -175,7 +176,7 @@ extension `Package.Manager Tests` {
             @Test
             func `evaluation puts SwiftPM state in the supplied scratch directory`() throws {
                 let fixture = try Self.fixture()
-                defer { EvaluationFixture.remove(fixture.root) }
+                defer { Fixture.remove(fixture.root) }
 
                 let evaluation = try Package.Manager().evaluation(
                     at: try File.Directory(validating: fixture.package),
@@ -183,9 +184,9 @@ extension `Package.Manager Tests` {
                 )
 
                 #expect(evaluation.name == "fixture")
-                #expect(EvaluationFixture.exists(fixture.scratch))
+                #expect(Fixture.exists(fixture.scratch))
                 #expect(
-                    EvaluationFixture.exists(fixture.package + "/.build") == false
+                    Fixture.exists(fixture.package + "/.build") == false
                 )
             }
 
@@ -195,9 +196,9 @@ extension `Package.Manager Tests` {
                     throws
                 {
                     let fixture = try Self.fixture()
-                    defer { EvaluationFixture.remove(fixture.root) }
+                    defer { Fixture.remove(fixture.root) }
                     let executable = fixture.root + "/hang"
-                    try EvaluationFixture.executable(at: executable, script: "#!/bin/sh\nsleep 5\n")
+                    try Fixture.executable(at: executable, script: "#!/bin/sh\nsleep 5\n")
 
                     #expect(
                         throws: Package.Manager.Error.timedOut(directory: fixture.package)
@@ -213,9 +214,9 @@ extension `Package.Manager Tests` {
                 @Test
                 func `a signal sent before the bound is a command failure, not a timeout`() throws {
                     let fixture = try Self.fixture()
-                    defer { EvaluationFixture.remove(fixture.root) }
+                    defer { Fixture.remove(fixture.root) }
                     let executable = fixture.root + "/terminate"
-                    try EvaluationFixture.executable(
+                    try Fixture.executable(
                         at: executable,
                         script: "#!/bin/sh\nkill -TERM $$\n"
                     )
@@ -238,7 +239,7 @@ extension `Package.Manager Tests` {
             @Test
             func `catalog binds targets to exact manifest bytes and the active toolchain`() throws {
                 let fixture = try Self.fixture()
-                defer { EvaluationFixture.remove(fixture.root) }
+                defer { Fixture.remove(fixture.root) }
 
                 let catalog = try Package.Manager().catalog(
                     at: try File.Directory(validating: fixture.package),
@@ -253,12 +254,12 @@ extension `Package.Manager Tests` {
             @Test
             func `catalog digest covers version-specific manifests`() throws {
                 let fixture = try Self.fixture()
-                defer { EvaluationFixture.remove(fixture.root) }
+                defer { Fixture.remove(fixture.root) }
                 let directory = try File.Directory(validating: fixture.package)
 
                 let bare = try Package.Manager().catalog(at: directory, scratch: fixture.scratch)
                 #expect(
-                    EvaluationFixture.write(
+                    Fixture.write(
                         """
                         // swift-tools-version: 6.4
                         import PackageDescription
@@ -277,9 +278,9 @@ extension `Package.Manager Tests` {
                 @Test
                 func `catalog fails when the manifest changes during evaluation`() throws {
                     let fixture = try Self.fixture()
-                    defer { EvaluationFixture.remove(fixture.root) }
+                    defer { Fixture.remove(fixture.root) }
                     let executable = fixture.root + "/touching"
-                    try EvaluationFixture.executable(
+                    try Fixture.executable(
                         at: executable,
                         script: """
                             #!/bin/sh
@@ -347,6 +348,6 @@ extension `Package.Manager Tests` {
 
 extension `Package.Manager Tests`.Test.Unit {
     private static func fixture() throws -> (root: Swift.String, package: Swift.String, scratch: Swift.String) {
-        try EvaluationFixture.make()
+        try Fixture.make()
     }
 }

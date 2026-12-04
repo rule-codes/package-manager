@@ -12,7 +12,7 @@ extension Package.Manifest {
 
         public let targets: [Package.Manifest.Target]
 
-        public let platforms: [Package.SupportedPlatform]?
+        public let platforms: [Package.Platform.Deployment]?
 
         /// The traits the package declares, including `default`.
         public let traits: [Package.Manifest.Trait]
@@ -23,7 +23,7 @@ extension Package.Manifest {
             dependencies: [Package.Dependency.Evaluation] = [],
             products: [Package.Manifest.Product] = [],
             targets: [Package.Manifest.Target] = [],
-            platforms: [Package.SupportedPlatform]? = nil,
+            platforms: [Package.Platform.Deployment]? = nil,
             traits: [Package.Manifest.Trait] = []
         ) {
             self.name = name

@@ -14,7 +14,7 @@ extension Package {
 
         public let targets: [Manifest.Target]
 
-        public let platforms: [Package.SupportedPlatform]?
+        public let platforms: [Package.Platform.Deployment]?
 
         public init(
             name: Package.Name,
@@ -22,7 +22,7 @@ extension Package {
             dependencies: [Package.Dependency] = [],
             products: [Manifest.Product] = [],
             targets: [Manifest.Target] = [],
-            platforms: [Package.SupportedPlatform]? = nil
+            platforms: [Package.Platform.Deployment]? = nil
         ) {
             self.name = name
             self.toolsVersion = toolsVersion

@@ -43,7 +43,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Declarati
         throws(Package.Dependency.Declaration.Parser.Error)
     {
         let source = #"""
-            let hoisted: Target.Dependency = .product(name: "Support", package: "support")
+            let hoisted: Package.Manifest.Target.Dependency = .product(name: "Support", package: "support")
             let package = Package(
                 dependencies: [
                     .package(url: "https://github.com/vendor/support.git", branch: "main"),
