@@ -3,7 +3,7 @@ public import File_System
 internal import JSON
 public import Package_Manager_Model
 internal import Process
-internal import RFC_3986_Standard_Library_Integration
+internal import IETF_RFC_3986
 internal import URI
 
 extension Package {
@@ -64,7 +64,7 @@ extension Package.Manager {
     private func manifestSource(
         at directory: File.Directory
     ) throws(Error) -> [Byte] {
-        var source = try contents(of: directory[file: "Package.swift"], in: directory)
+        var source = try contents(of: directory[file: File.Path.Component(unchecked: "Package.swift")], in: directory)
         for manifest in try versionedManifests(in: directory) {
             source.append(Byte(bitPattern: 0))
             source.append(contentsOf: [Byte](utf8: manifest.name))
@@ -88,7 +88,7 @@ extension Package.Manager {
             .compactMap { entry -> (name: Swift.String, path: File.Path)? in
                 guard let name = Swift.String(entry.name), name != "Package.swift",
                     Package.Manifest.Identity.Conflict.isRootManifest(name),
-                    let path = entry.pathIfValid
+                    let path = entry.validPath
                 else { return nil }
                 return (name, path)
             }

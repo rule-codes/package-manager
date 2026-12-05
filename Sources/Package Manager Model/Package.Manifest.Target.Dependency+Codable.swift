@@ -14,7 +14,7 @@
                 let packageName = try arm.decode(Swift::String.self)
 
                 self = .product(
-                    name: Package::Product.Name(_unchecked: productName),
+                    name: Package.Product.Name(_unchecked: productName),
                     package: Package.Name(_unchecked: packageName)
                 )
                 return
@@ -22,7 +22,7 @@
             if container.contains(.target) {
                 var arm = try container.nestedUnkeyedContainer(forKey: .target)
                 let name = try arm.decode(Swift::String.self)
-                self = .target(name: Package::Target.Name(_unchecked: name))
+                self = .target(name: Package.Target.Name(_unchecked: name))
                 return
             }
             if container.contains(.byName) {

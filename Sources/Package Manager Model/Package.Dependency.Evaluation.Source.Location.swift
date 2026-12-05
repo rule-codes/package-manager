@@ -1,4 +1,4 @@
-internal import RFC_3986_Standard_Library_Integration
+internal import IETF_RFC_3986
 public import URI
 
 extension Package.Dependency.Evaluation.Source {

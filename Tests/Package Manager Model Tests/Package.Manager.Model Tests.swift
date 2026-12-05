@@ -1,5 +1,5 @@
 import Foundation
-import RFC_3986_Standard_Library_Integration
+import IETF_RFC_3986
 import Testing
 import URI
 
@@ -85,7 +85,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
     func `Package.Dependency url-form with from round-trips through JSON`() throws {
         let dependency = Package.Dependency(
             source: .url(
-                "https://github.com/apple/swift-argument-parser.git",
+                try URI("https://github.com/apple/swift-argument-parser.git"),
                 from: Version.Semantic(major: 1, minor: 5, patch: 0)
             ),
             name: "swift-argument-parser",

@@ -31,7 +31,7 @@
             }
             let path = try container.decodeIfPresent(Path::Path.self, forKey: .path)
             self.init(
-                name: Package::Target.Name(_unchecked: nameString),
+                name: Package.Target.Name(_unchecked: nameString),
                 kind: kind,
                 dependencies: wires.map(\.dependency),
                 path: path,

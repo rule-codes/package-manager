@@ -4,13 +4,13 @@ extension Package.Dependency {
 
         public let source: Source
 
-        public let products: [Product.Name]
+        public let products: [Package.Product.Name]
 
         public let traits: [Trait]
 
         public init(
             source: Source,
-            products: [Product.Name] = [],
+            products: [Package.Product.Name] = [],
             traits: [Trait] = []
         ) {
             self.source = source

@@ -1,4 +1,4 @@
-extension Product {
+extension Package.Product {
 
     @available(*, deprecated, renamed: "Package.Manifest.Product.Kind")
     public typealias Kind = Package.Manifest.Product.Kind

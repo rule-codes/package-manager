@@ -40,7 +40,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "Version", package: "version"),
                 .product(name: "URI", package: "uri"),
-                .product(name: "RFC 3986 Standard Library Integration", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
         .testTarget(
@@ -49,7 +49,7 @@ let package = Package(
                 .target(name: "Package Manager Model"),
                 .product(name: "Path", package: "path"),
                 .product(name: "URI", package: "uri"),
-                .product(name: "RFC 3986 Standard Library Integration", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
         .target(
@@ -58,7 +58,7 @@ let package = Package(
                 .product(name: "FIPS 180-4", package: "fips-180-4"),
                 .target(name: "Package Manager Model"),
                 .product(name: "URI", package: "uri"),
-                .product(name: "RFC 3986 Standard Library Integration", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "Process", package: "process"),

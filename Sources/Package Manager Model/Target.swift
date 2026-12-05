@@ -1,4 +1,4 @@
-extension Target {
+extension Package.Target {
 
     @available(*, deprecated, renamed: "Package.Manifest.Target.Kind")
     public typealias Kind = Package.Manifest.Target.Kind

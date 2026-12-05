@@ -232,11 +232,11 @@ extension Package.Build.Plan {
             .map { $0 + ".xcbuilddata" }
         let found = entries.compactMap { entry -> (path: File.Path, modified: Kernel.Time, used: Int)? in
             guard let name = Swift.String(entry.name), name.hasSuffix(".xcbuilddata"),
-                let path = entry.pathIfValid
+                let path = entry.validPath
             else { return nil }
             let store = (File.Directory(path) / File.Path.Component(unchecked: "task-store.msgpack")).path
             do throws(Kernel.File.Stats.Error) {
-                return (store, try File(store).stat.info.modificationTime, used.lastIndex { $0 == name } ?? -1)
+                return (store, try File(store).stat.info.times.modification, used.lastIndex { $0 == name } ?? -1)
             } catch {
                 return nil
             }

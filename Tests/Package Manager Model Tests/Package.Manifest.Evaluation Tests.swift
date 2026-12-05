@@ -1,5 +1,5 @@
 import Foundation
-import RFC_3986_Standard_Library_Integration
+import IETF_RFC_3986
 import Testing
 import URI
 
@@ -522,7 +522,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Evaluation
                 == .sourceControl(
                     identity: "swift-package-manager",
                     location: .remote(
-                        URI("https://github.com/swift-compositions/swift-package-manager.git")
+                        URI(unchecked: "https://github.com/swift-compositions/swift-package-manager.git")
                     ),
                     requirement: .branch("main")
                 )

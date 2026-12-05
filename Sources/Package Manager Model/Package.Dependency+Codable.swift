@@ -10,7 +10,7 @@
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let source = try container.decode(Source.self, forKey: .source)
             let name = try container.decode(Package.Name.self, forKey: .name)
-            let products = try container.decode([Product.Name].self, forKey: .products)
+            let products = try container.decode([Package.Product.Name].self, forKey: .products)
             self.init(source: source, name: name, products: products)
         }
 

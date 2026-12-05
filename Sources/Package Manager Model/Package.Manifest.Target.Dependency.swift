@@ -2,9 +2,9 @@ extension Package.Manifest.Target {
 
     public enum Dependency: Swift::Sendable, Swift::Hashable {
 
-        case product(name: Package::Product.Name, package: Package.Name)
+        case product(name: Package.Product.Name, package: Package.Name)
 
-        case target(name: Package::Target.Name)
+        case target(name: Package.Target.Name)
 
         case byName(Swift::String)
     }

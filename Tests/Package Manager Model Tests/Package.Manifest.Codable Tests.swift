@@ -1,5 +1,5 @@
 import Foundation
-import RFC_3986_Standard_Library_Integration
+import IETF_RFC_3986
 import Testing
 import URI
 
@@ -305,7 +305,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
             dependencies: [
                 Package.Dependency(
                     source: .url(
-                        "https://github.com/swiftlang/swift-syntax.git",
+                        try URI("https://github.com/swiftlang/swift-syntax.git"),
                         .exact(Version.Semantic(major: 602, minor: 0, patch: 0))
                     ),
                     name: "swift-syntax",
@@ -330,7 +330,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
                     products: []
                 ),
                 Package.Dependency(
-                    source: .url("https://example.com/swift-remote.git", .exact(Version.Semantic(major: 1, minor: 0, patch: 0))),
+                    source: .url(try URI("https://example.com/swift-remote.git"), .exact(Version.Semantic(major: 1, minor: 0, patch: 0))),
                     name: "swift-remote",
                     products: []
                 ),
@@ -355,7 +355,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
             toolsVersion: Version.Tools(major: 6, minor: 3, patch: 1),
             dependencies: [
                 Package.Dependency(
-                    source: .url("https://example.com/swift-bar.git", requirement),
+                    source: .url(URI(unchecked: "https://example.com/swift-bar.git"), requirement),
                     name: "swift-bar",
                     products: []
                 )

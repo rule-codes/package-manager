@@ -1,4 +1,4 @@
-import RFC_3986_Standard_Library_Integration
+import IETF_RFC_3986
 import Testing
 import URI
 
