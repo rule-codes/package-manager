@@ -7,11 +7,6 @@
         internal struct _DependencyWire {
             let dependency: Package.Manifest.Target.Dependency
             let condition: Package.Manifest.Condition?
-
-            init(dependency: Package.Manifest.Target.Dependency, condition: Package.Manifest.Condition?) {
-                self.dependency = dependency
-                self.condition = condition
-            }
         }
     }
 
