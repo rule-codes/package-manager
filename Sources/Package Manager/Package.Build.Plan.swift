@@ -260,12 +260,12 @@ extension Package.Build.Plan {
 extension Package.Build.Plan {
 
     internal static func commands(in bytes: [Byte]) -> [[Swift.String]]? {
-        var reader = Msgpack.Reader(bytes)
+        var reader = Msgpack.MessagePack.Reader(bytes)
         var commands: [[Swift.String]] = []
-        var pending: Msgpack.Token?
-        do throws(Msgpack.Error) {
+        var pending: Msgpack.MessagePack.Token?
+        do throws(Msgpack.MessagePack.Error) {
             while true {
-                let current: Msgpack.Token
+                let current: Msgpack.MessagePack.Token
                 if let token = pending {
                     current = token
                     pending = nil
