@@ -16,18 +16,24 @@ extension Package.Manifest {
         /// the package's traits.
         public let conditions: [Dependency: Package.Manifest.Condition]
 
+        /// The conditions of its settings (`.define`, `unsafeFlags` and the like) that have one, in the order the
+        /// manifest declares them.
+        public let settings: [Package.Manifest.Condition]
+
         public init(
             name: Package.Target.Name,
             kind: Kind,
             dependencies: [Dependency] = [],
             path: Path::Path? = nil,
-            conditions: [Dependency: Package.Manifest.Condition] = [:]
+            conditions: [Dependency: Package.Manifest.Condition] = [:],
+            settings: [Package.Manifest.Condition] = []
         ) {
             self.name = name
             self.kind = kind
             self.dependencies = dependencies
             self.path = path
             self.conditions = conditions
+            self.settings = settings
         }
     }
 }

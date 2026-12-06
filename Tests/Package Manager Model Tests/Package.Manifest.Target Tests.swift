@@ -158,6 +158,27 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
         }
         #expect(name == "LooseLiteral")
     }
+
+    @Test
+    func `Manifest.Target keeps the conditions of its settings`() throws {
+        let json = """
+            {
+              "dependencies": [],
+              "name": "HTML",
+              "settings": [
+                {"condition": {"platformNames": [], "traits": ["Translating"]}, "kind": {"define": {"_0": "TRANSLATING"}}, "tool": "swift"},
+                {"kind": {"enableUpcomingFeature": {"_0": "ExistentialAny"}}, "tool": "swift"}
+              ],
+              "type": "regular"
+            }
+            """
+        let data = try #require(json.data(using: .utf8))
+        let target = try JSONDecoder().decode(Package.Manifest.Target.self, from: data)
+        #expect(target.settings.count == 1)
+        #expect(target.settings.first?.traits == ["Translating"])
+        let decoded = try JSONDecoder().decode(Package.Manifest.Target.self, from: try JSONEncoder().encode(target))
+        #expect(decoded == target)
+    }
 }
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable Round-Trip` {

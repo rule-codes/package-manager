@@ -7,6 +7,12 @@
             case type
             case dependencies
             case path
+            case settings
+        }
+
+        /// A setting as `dump-package` writes it; only its condition is read.
+        private struct _SettingWire: Codable {
+            let condition: Package.Manifest.Condition?
         }
 
         public init(from decoder: any Decoder) throws {
@@ -30,12 +36,14 @@
                 conditions[wire.dependency] = wire.condition
             }
             let path = try container.decodeIfPresent(Path::Path.self, forKey: .path)
+            let settings = try container.decodeIfPresent([_SettingWire].self, forKey: .settings) ?? []
             self.init(
                 name: Package.Target.Name(_unchecked: nameString),
                 kind: kind,
                 dependencies: wires.map(\.dependency),
                 path: path,
-                conditions: conditions
+                conditions: conditions,
+                settings: settings.compactMap(\.condition)
             )
         }
 
@@ -49,6 +57,9 @@
                 forKey: .dependencies
             )
             try container.encodeIfPresent(self.path, forKey: .path)
+            if !self.settings.isEmpty {
+                try container.encode(self.settings.map { _SettingWire(condition: $0) }, forKey: .settings)
+            }
         }
     }
 #endif
