@@ -230,7 +230,7 @@ extension Package.Build.Plan {
         let used = Swift.String(decoding: Self.contents(of: history.string) ?? [], as: UTF8.self)
             .split(whereSeparator: \.isNewline)
             .map { $0 + ".xcbuilddata" }
-        let found = entries.compactMap { entry -> (path: File.Path, modified: Kernel.Time, used: Int)? in
+        let found = entries.compactMap { entry -> (path: File.Path, modified: Time.Instant, used: Int)? in
             guard let name = Swift.String(entry.name), name.hasSuffix(".xcbuilddata"),
                 let path = entry.validPath
             else { return nil }
