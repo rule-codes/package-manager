@@ -17,7 +17,7 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/rule-codes/fips-180-4",
+            url: "https://github.com/rule-codes/nist-fips-180-4",
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -55,7 +55,7 @@ let package = Package(
         .target(
             name: "Package Manager",
             dependencies: [
-                .product(name: "FIPS 180-4", package: "fips-180-4"),
+                .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
                 .target(name: "Package Manager Model"),
                 .product(name: "URI", package: "uri"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
