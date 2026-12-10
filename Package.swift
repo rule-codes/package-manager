@@ -61,6 +61,7 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "JSON Standard Library Integration", package: "json"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Msgpack Messagepack", package: "msgpack-org-messagepack"),
