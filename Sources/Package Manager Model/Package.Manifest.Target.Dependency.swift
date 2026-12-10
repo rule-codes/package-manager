@@ -1,6 +1,6 @@
 extension Package.Manifest.Target {
 
-    public enum Dependency: Swift::Sendable, Swift::Hashable {
+    @frozen public enum Dependency: Swift::Sendable, Swift::Hashable {
 
         case product(name: Package.Product.Name, package: Package.Name)
 

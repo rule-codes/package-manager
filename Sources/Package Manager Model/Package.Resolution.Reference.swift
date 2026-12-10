@@ -1,6 +1,6 @@
 extension Package.Resolution {
 
-    public struct Reference: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Reference: Swift::Sendable, Swift::Hashable {
 
         public let identity: Package.Resolution.Reference.Identity
 

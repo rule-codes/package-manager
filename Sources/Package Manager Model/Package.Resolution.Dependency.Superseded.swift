@@ -1,6 +1,6 @@
 extension Package.Resolution.Dependency {
 
-    public struct Superseded: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Superseded: Swift::Sendable, Swift::Hashable {
 
         public let reference: Package.Resolution.Reference
 

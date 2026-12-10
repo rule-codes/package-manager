@@ -2,7 +2,7 @@ public import Byte
 
 extension Package.Dependency.Declaration {
 
-    public struct Parser: Sendable {
+    @frozen public struct Parser: Sendable {
         public init() {}
     }
 }

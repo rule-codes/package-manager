@@ -1,7 +1,6 @@
 import File_System
 import Path
 
-/// A fixture's absolute path, because a test runner's working directory need not be the package root.
 func absolute(fixture name: Swift.String, file: Swift.String = #filePath) throws(Path::Path.Error) -> File.Directory {
     var path = Substring(file)
     for _ in 0..<2 {

@@ -2,7 +2,6 @@ import Foundation
 
 enum Fixture {
 
-    /// A failure of Foundation's file system calls, which throw untyped.
     struct Failure: Swift.Error {
         let underlying: any Swift.Error
     }
@@ -37,12 +36,10 @@ enum Fixture {
         FileManager.default.fileExists(atPath: path)
     }
 
-    /// Whether `text` was written to `path`.
     static func write(_ text: Swift.String, to path: Swift.String) -> Bool {
         FileManager.default.createFile(atPath: path, contents: Data(text.utf8))
     }
 
-    /// Whether a directory was created at `path`, with its parents.
     static func directory(at path: Swift.String) -> Bool {
         do {
             try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
@@ -52,7 +49,6 @@ enum Fixture {
         }
     }
 
-    /// Whether `bytes` were written to `path`.
     static func write(_ bytes: [UInt8], to path: Swift.String) -> Bool {
         FileManager.default.createFile(atPath: path, contents: Data(bytes))
     }
@@ -66,7 +62,6 @@ enum Fixture {
         }
     }
 
-    /// A copy of the Replay fixture in a new temporary directory, and where its executable is built.
     static func replay(file: Swift.String = #filePath) -> (root: Swift.String, package: Swift.String)? {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let package = root.appending(path: "replay")
@@ -83,7 +78,6 @@ enum Fixture {
         return (root.path, package.path)
     }
 
-    /// Whether `old` was found in the file at `path` and replaced with `new`.
     static func replace(_ old: Swift.String, with new: Swift.String, in path: Swift.String) -> Bool {
         guard let data = FileManager.default.contents(atPath: path) else { return false }
         let text = Swift.String(decoding: data, as: UTF8.self)
@@ -91,7 +85,6 @@ enum Fixture {
         return FileManager.default.createFile(atPath: path, contents: Data(text.replacing(old, with: new).utf8))
     }
 
-    /// What the executable at `path` prints on standard output, or nil when it cannot be started.
     static func output(of path: Swift.String) -> Swift.String? {
         let process = Foundation.Process()
         let pipe = Pipe()

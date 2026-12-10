@@ -1,5 +1,5 @@
 extension Package.Dependency.Declaration.Parser {
-    public enum Error: Swift::Error, Equatable, Sendable {
+    @frozen public enum Error: Swift::Error, Equatable, Sendable {
         case invalidUTF8
         case unterminatedBlockComment(line: Swift::Int)
         case unterminatedString(line: Swift::Int)

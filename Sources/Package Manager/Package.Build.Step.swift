@@ -4,7 +4,7 @@ internal import Process
 
 extension Package.Build {
 
-    public struct Step: Sendable, Equatable {
+    @frozen public struct Step: Sendable, Equatable {
 
         public let directory: File.Directory
 
@@ -45,7 +45,7 @@ extension Package.Build.Step {
         guard output.status == .exited(code: 0) else {
             throw .failed(
                 arguments: arguments,
-                termination: Package.Manager.termination(output.status),
+                termination: output.status,
                 stdout: output.stdout ?? [],
                 stderr: output.stderr ?? []
             )

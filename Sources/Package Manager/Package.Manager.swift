@@ -8,7 +8,7 @@ internal import URI
 
 extension Package {
 
-    public struct Manager: Sendable {
+    @frozen public struct Manager: Sendable {
         public let executable: Swift.String
 
         public init(executable: Swift.String = Package.Manager.launcher) {
@@ -148,7 +148,7 @@ extension Package.Manager {
         }
         guard output.status == .exited(code: 0) else {
             throw .command(
-                termination: Self.termination(output.status),
+                termination: output.status,
                 stderr: output.stderr ?? []
             )
         }
@@ -171,14 +171,6 @@ extension Package.Manager {
         guard case .signaled = status else { return false }
         return started.duration(to: ContinuousClock.now) >= timeout
     }
-
-    internal static func termination(_ status: Process.Status) -> Termination {
-        switch status {
-        case .exited(let code): .exited(code: code)
-        case .signaled(let signal): .signaled(signal: signal)
-        case .stopped(let signal): .stopped(signal: signal)
-        }
-    }
 }
 
 extension Package.Manager {
@@ -192,9 +184,6 @@ extension Package.Manager {
         try run(["package", "edit", identity, "--path", path.string], at: directory, timeout: timeout)
     }
 
-    /// `swift package unedit`: the dependency `identity` goes back to its resolved checkout. With `changes: .kept`,
-    /// SwiftPM refuses while the edited checkout has uncommitted or unpushed changes; with `.discarded` it unedits all
-    /// the same (`--force`), and those changes no longer reach the build.
     public func unedit(
         _ identity: Swift.String,
         at directory: File.Directory,
@@ -259,7 +248,7 @@ extension Package.Manager {
         }
         guard output.status == .exited(code: 0) else {
             throw .build(
-                termination: Self.termination(output.status),
+                termination: output.status,
                 stdout: output.stdout ?? [],
                 stderr: output.stderr ?? []
             )
@@ -300,7 +289,7 @@ extension Package.Manager {
 
         guard output.status == .exited(code: 0) else {
             throw .command(
-                termination: Self.termination(output.status),
+                termination: output.status,
                 stderr: output.stderr ?? []
             )
         }
@@ -559,7 +548,7 @@ extension Package.Manager {
         }
         guard output.status == .exited(code: 0) else {
             throw .command(
-                termination: Self.termination(output.status),
+                termination: output.status,
                 stderr: output.stderr ?? []
             )
         }

@@ -3,7 +3,7 @@ public import Path
 
 extension Package.Manifest {
 
-    public enum Redirection {}
+    @frozen public enum Redirection {}
 }
 
 extension Package.Manifest.Redirection {

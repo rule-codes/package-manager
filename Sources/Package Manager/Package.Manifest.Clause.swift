@@ -2,7 +2,7 @@ public import Package_Manager_Model
 
 extension Package.Manifest {
 
-    public struct Clause: Swift.Sendable, Swift.Equatable {
+    @frozen public struct Clause: Swift.Sendable, Swift.Equatable {
 
         public let text: Swift.String
 
@@ -60,7 +60,6 @@ extension Package.Manifest.Clause {
         }
     }
 
-    /// What the clause declares, read from its text by argument label: `clause.declared.url`.
     public var declared: Declared {
         Declared(text)
     }

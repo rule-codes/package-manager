@@ -1,6 +1,6 @@
 extension Package {
 
-    public enum Requirement: Swift::Sendable, Swift::Hashable {
+    @frozen public enum Requirement: Swift::Sendable, Swift::Hashable {
 
         case from(Version.Semantic)
 

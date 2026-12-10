@@ -1,5 +1,5 @@
 extension Package.Dependency.Source {
-    public enum Kind: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
+    @frozen public enum Kind: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
         case path
         case url
         case registry

@@ -73,6 +73,7 @@ let package = Package(
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Msgpack Messagepack", package: "msgpack-org-messagepack"),
+                .product(name: "Process", package: "process"),
             ]
         ),
     ],

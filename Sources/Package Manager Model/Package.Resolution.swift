@@ -1,6 +1,6 @@
 extension Package {
 
-    public struct Resolution: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Resolution: Swift::Sendable, Swift::Hashable {
 
         public let dependencies: [Package.Resolution.Dependency]
 

@@ -1,7 +1,7 @@
 public import Package_Manager_Model
 
 extension Package.Manager {
-    public struct Catalog: Sendable {
+    @frozen public struct Catalog: Sendable {
         public let manifest: Swift.String
         public let toolchain: Swift.String
         public let evaluation: Package.Manifest.Evaluation

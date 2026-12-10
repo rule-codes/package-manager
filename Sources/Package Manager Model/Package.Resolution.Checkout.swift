@@ -1,6 +1,6 @@
 extension Package.Resolution {
 
-    public struct Checkout: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Checkout: Swift::Sendable, Swift::Hashable {
 
         public let revision: Swift::String
 

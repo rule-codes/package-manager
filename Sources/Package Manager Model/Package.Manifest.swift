@@ -2,7 +2,7 @@ public import Byte
 
 extension Package {
 
-    public struct Manifest: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Manifest: Swift::Sendable, Swift::Hashable {
 
         public let name: Package.Name
 
@@ -35,16 +35,6 @@ extension Package {
 }
 
 extension Package.Manifest {
-    /// Whether `source` is a SwiftPM package manifest rather than an ordinary Swift
-    /// file that happens to be named `Package.swift`.
-    ///
-    /// A manifest imports `PackageDescription` or binds `package` to a `Package(…)`
-    /// call; comments and string literals do not count. A production source file such
-    /// as `Sources/Package/Package.swift` declaring a `Package` namespace does neither,
-    /// and SwiftPM compiles it as part of its target, so tools that skip nested
-    /// packages must not skip the directory that holds it. Source discovery that
-    /// prunes nested packages asks this one question, so its tools agree on which
-    /// files they measure.
     public static func recognizes(_ source: [Byte]) -> Swift::Bool {
         let tokens: [Package.Dependency.Declaration.Parser.Token]
         do throws(Package.Dependency.Declaration.Parser.Error) {

@@ -1,6 +1,6 @@
 extension Package.Manifest {
 
-    public enum Dependency {}
+    @frozen public enum Dependency {}
 }
 
 extension Package.Manifest.Dependency {

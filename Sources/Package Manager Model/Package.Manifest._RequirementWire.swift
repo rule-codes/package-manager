@@ -61,7 +61,6 @@ extension Package.Manifest {
 
 extension Package.Requirement {
 
-    /// The requirement a `dump-package` record holds.
     internal init(_ wire: Package.Manifest._RequirementWire) throws(DecodingError) {
         self =
             if let version = wire.exact?.first {

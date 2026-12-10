@@ -10,7 +10,6 @@
             case settings
         }
 
-        /// A setting as `dump-package` writes it; only its condition is read.
         private struct _SettingWire: Codable {
             let condition: Package.Manifest.Condition?
         }

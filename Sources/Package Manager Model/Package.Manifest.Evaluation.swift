@@ -1,6 +1,6 @@
 extension Package.Manifest {
 
-    public struct Evaluation: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Evaluation: Swift::Sendable, Swift::Hashable {
 
         public let name: Package.Name
 
@@ -14,7 +14,6 @@ extension Package.Manifest {
 
         public let platforms: [Package.Platform.Deployment]?
 
-        /// The traits the package declares, including `default`.
         public let traits: [Package.Manifest.Trait]
 
         public init(

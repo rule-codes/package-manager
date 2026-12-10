@@ -1,6 +1,6 @@
 extension Package.Dependency {
 
-    public enum Declaration: Equatable, Sendable {
+    @frozen public enum Declaration: Equatable, Sendable {
         case url(Swift::String, line: Swift::Int)
         case path(Swift::String?, line: Swift::Int)
         case registry(Swift::String?, line: Swift::Int)

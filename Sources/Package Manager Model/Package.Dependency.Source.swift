@@ -2,7 +2,7 @@ public import URI
 
 extension Package.Dependency {
 
-    public enum Source: Swift::Sendable, Swift::Hashable {
+    @frozen public enum Source: Swift::Sendable, Swift::Hashable {
 
         case path(Swift::String)
 

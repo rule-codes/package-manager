@@ -5,7 +5,7 @@ public import Package_Manager_Model
 
 extension Package.Build {
 
-    public struct Plan: Sendable, Equatable {
+    @frozen public struct Plan: Sendable, Equatable {
 
         public let compiles: [Swift.String: Step]
 

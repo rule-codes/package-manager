@@ -2,7 +2,7 @@ public import URI
 
 extension Package {
 
-    public struct Dependency: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Dependency: Swift::Sendable, Swift::Hashable {
 
         public let source: Source
 

@@ -1,6 +1,6 @@
 extension Package.Manifest.Identity.Conflict {
 
-    public struct Entry: Swift.Sendable, Swift.Hashable {
+    @frozen public struct Entry: Swift.Sendable, Swift.Hashable {
         public let identity: Swift.String
         public let location: Swift.String
         public let document: Swift.String

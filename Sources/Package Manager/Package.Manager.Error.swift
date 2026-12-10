@@ -1,12 +1,14 @@
+public import Process
+
 extension Package.Manager {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Sendable, Equatable {
 
         case execution
 
-        case command(termination: Termination, stderr: [UInt8])
+        case command(termination: Process.Status, stderr: [UInt8])
 
-        case build(termination: Termination, stdout: [UInt8], stderr: [UInt8])
+        case build(termination: Process.Status, stdout: [UInt8], stderr: [UInt8])
 
         case output
 

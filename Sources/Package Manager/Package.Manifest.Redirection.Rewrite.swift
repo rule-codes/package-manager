@@ -2,7 +2,7 @@ public import Package_Manager_Model
 
 extension Package.Manifest.Redirection {
 
-    public struct Rewrite: Swift.Sendable, Swift.Equatable {
+    @frozen public struct Rewrite: Swift.Sendable, Swift.Equatable {
 
         public let source: Swift.String
 

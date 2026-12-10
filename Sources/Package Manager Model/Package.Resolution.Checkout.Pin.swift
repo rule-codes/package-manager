@@ -1,6 +1,6 @@
 extension Package.Resolution.Checkout {
 
-    public enum Pin: Swift::Sendable, Swift::Hashable {
+    @frozen public enum Pin: Swift::Sendable, Swift::Hashable {
 
         case branch(Swift::String)
 

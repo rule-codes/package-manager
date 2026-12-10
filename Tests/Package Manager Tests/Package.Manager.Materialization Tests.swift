@@ -8,7 +8,6 @@ extension `Package.Manager Tests` {
     @Suite
     struct `Materialization Test` {
 
-        /// A path's text with `/` separators, so one expectation holds on every platform.
         private static func text(_ path: File.Path) -> Swift.String {
             Swift.String(path.string.map { $0 == "\\" ? "/" : $0 })
         }

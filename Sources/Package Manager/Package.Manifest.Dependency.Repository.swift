@@ -1,8 +1,6 @@
 extension Package.Manifest.Dependency {
 
-    /// A dependency on a source-control repository, as a `.package(url:)` clause of a manifest declares it: where the
-    /// repository is, the branch the clause names, if any, and the document the clause is in.
-    public struct Repository: Swift.Sendable, Swift.Hashable {
+    @frozen public struct Repository: Swift.Sendable, Swift.Hashable {
         public let url: Location
         public let branch: Swift.String?
         public let document: Swift.String

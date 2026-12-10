@@ -1,9 +1,6 @@
 #if !hasFeature(Embedded)
     extension Package.Manifest.Target {
 
-        /// A target dependency as `dump-package` writes it: the dependency, followed in the same
-        /// array by its condition (`product: [name, package, moduleAliases, condition]`,
-        /// `target: [name, condition]`, `byName: [name, condition]`).
         internal struct _DependencyWire {
             let dependency: Package.Manifest.Target.Dependency
             let condition: Package.Manifest.Condition?
@@ -18,7 +15,6 @@
             case byName
         }
 
-        /// Any JSON value in a position the wire does not model (`moduleAliases`).
         private struct _Skipped: Decodable {
             init(from decoder: any Decoder) throws {}
         }

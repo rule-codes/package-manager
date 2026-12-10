@@ -1,6 +1,6 @@
 extension Package.Dependency.Evaluation {
 
-    public enum Source: Swift::Sendable, Swift::Hashable {
+    @frozen public enum Source: Swift::Sendable, Swift::Hashable {
 
         case fileSystem(identity: Package.Dependency.Evaluation.Identity, path: Swift::String)
 

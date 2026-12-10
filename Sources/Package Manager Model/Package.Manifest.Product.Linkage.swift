@@ -1,7 +1,6 @@
 extension Package.Manifest.Product {
 
-    /// How a library product is linked: the `type:` of SwiftPM's `.library(name:type:targets:)`.
-    public enum Linkage: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
+    @frozen public enum Linkage: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
 
         case `static`
 
@@ -12,6 +11,5 @@ extension Package.Manifest.Product {
 }
 
 #if !hasFeature(Embedded)
-    /// A linkage is coded as its SwiftPM spelling: `"static"`, `"dynamic"` or `"automatic"`.
     extension Package.Manifest.Product.Linkage: Codable {}
 #endif

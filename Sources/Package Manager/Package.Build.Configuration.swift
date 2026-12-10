@@ -2,7 +2,7 @@ public import Package_Manager_Model
 
 extension Package.Build {
 
-    public enum Configuration: Sendable, Equatable, Hashable {
+    @frozen public enum Configuration: Sendable, Equatable, Hashable {
 
         case debug
 

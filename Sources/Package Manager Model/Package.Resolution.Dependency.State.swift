@@ -2,7 +2,7 @@ public import Path
 
 extension Package.Resolution.Dependency {
 
-    public enum State: Swift::Sendable, Swift::Hashable {
+    @frozen public enum State: Swift::Sendable, Swift::Hashable {
 
         case sourceControlCheckout(Package.Resolution.Checkout)
 

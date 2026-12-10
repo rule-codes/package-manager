@@ -1,8 +1,9 @@
 public import Package_Manager_Model
+public import Process
 
 extension Package.Build {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Sendable, Equatable {
 
         case execution(arguments: [Swift.String])
 
@@ -10,14 +11,14 @@ extension Package.Build {
 
         case failed(
             arguments: [Swift.String],
-            termination: Package.Manager.Termination,
+            termination: Process.Status,
             stdout: [UInt8],
             stderr: [UInt8]
         )
 
         case compile(
             module: Swift.String,
-            termination: Package.Manager.Termination,
+            termination: Process.Status,
             stdout: [UInt8],
             stderr: [UInt8]
         )
