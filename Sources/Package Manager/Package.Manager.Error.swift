@@ -2,7 +2,8 @@ public import Process
 
 extension Package.Manager {
 
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    // UNFROZEN: a list of failures, which grows as the package does.
+    public enum Error: Swift.Error, Sendable, Equatable {
 
         case execution
 

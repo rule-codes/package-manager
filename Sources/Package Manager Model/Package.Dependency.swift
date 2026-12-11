@@ -2,7 +2,8 @@ public import URI
 
 extension Package {
 
-    @frozen public struct Dependency: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
+    public struct Dependency: Swift::Sendable, Swift::Hashable {
 
         public let source: Source
 

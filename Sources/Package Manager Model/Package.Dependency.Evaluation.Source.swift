@@ -1,6 +1,7 @@
 extension Package.Dependency.Evaluation {
 
-    @frozen public enum Source: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
+    public enum Source: Swift::Sendable, Swift::Hashable {
 
         case fileSystem(identity: Package.Dependency.Evaluation.Identity, path: Swift::String)
 

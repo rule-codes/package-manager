@@ -1,6 +1,7 @@
 extension Package {
 
-    @frozen public enum Requirement: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
+    public enum Requirement: Swift::Sendable, Swift::Hashable {
 
         case from(Version.Semantic)
 

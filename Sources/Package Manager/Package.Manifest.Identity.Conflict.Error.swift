@@ -1,6 +1,7 @@
 extension Package.Manifest.Identity.Conflict {
 
-    @frozen public enum Error: Swift.Error, Swift.Sendable, Swift.Equatable {
+    // UNFROZEN: a list of failures, which grows as the package does.
+    public enum Error: Swift.Error, Swift.Sendable, Swift.Equatable {
 
         case resolved(document: Swift.String)
     }

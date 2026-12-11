@@ -2,7 +2,8 @@ public import Path
 
 extension Package.Resolution.Dependency {
 
-    @frozen public enum State: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
+    public enum State: Swift::Sendable, Swift::Hashable {
 
         case sourceControlCheckout(Package.Resolution.Checkout)
 

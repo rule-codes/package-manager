@@ -2,7 +2,8 @@ public import Package_Manager_Model
 
 extension Package.Manifest.Redirection {
 
-    @frozen public struct Rewrite: Swift.Sendable, Swift.Equatable {
+    // UNFROZEN: a record still being designed, which gains fields.
+    public struct Rewrite: Swift.Sendable, Swift.Equatable {
 
         public let source: Swift.String
 

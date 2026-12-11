@@ -1,6 +1,7 @@
 extension Package.Manifest.Product {
 
-    @frozen public enum Linkage: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
+    // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
+    public enum Linkage: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
 
         case `static`
 

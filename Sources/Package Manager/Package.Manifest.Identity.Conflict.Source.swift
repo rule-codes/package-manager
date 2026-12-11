@@ -1,6 +1,7 @@
 extension Package.Manifest.Identity.Conflict {
 
-    @frozen public enum Source: Swift.Sendable, Swift.Hashable {
+    // UNFROZEN: a list of kinds, which grows as the package does.
+    public enum Source: Swift.Sendable, Swift.Hashable {
         case manifest
         case pin
     }

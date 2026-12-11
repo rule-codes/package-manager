@@ -2,7 +2,8 @@ public import Byte
 
 extension Package {
 
-    @frozen public struct Manifest: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
+    public struct Manifest: Swift::Sendable, Swift::Hashable {
 
         public let name: Package.Name
 

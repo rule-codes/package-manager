@@ -5,7 +5,8 @@ public import Package_Manager_Model
 
 extension Package.Build {
 
-    @frozen public struct Plan: Sendable, Equatable {
+    // UNFROZEN: a record still being designed, which gains fields.
+    public struct Plan: Sendable, Equatable {
 
         public let compiles: [Swift.String: Step]
 

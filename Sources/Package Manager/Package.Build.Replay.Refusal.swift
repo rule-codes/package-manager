@@ -2,7 +2,8 @@ public import Package_Manager_Model
 
 extension Package.Build.Replay {
 
-    @frozen public enum Refusal: Sendable, Equatable, Hashable {
+    // UNFROZEN: a list of kinds, which grows as the package does.
+    public enum Refusal: Sendable, Equatable, Hashable {
 
         case unlisted(path: Swift.String)
 

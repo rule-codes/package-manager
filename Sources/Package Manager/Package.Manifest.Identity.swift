@@ -1,4 +1,4 @@
 extension Package.Manifest {
 
-    @frozen public enum Identity {}
+    public enum Identity {}
 }

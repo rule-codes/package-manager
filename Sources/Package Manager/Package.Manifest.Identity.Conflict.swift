@@ -2,7 +2,7 @@ private import JSON
 
 extension Package.Manifest.Identity {
 
-    @frozen public enum Conflict {}
+    public enum Conflict {}
 }
 
 extension Package.Manifest.Identity.Conflict {

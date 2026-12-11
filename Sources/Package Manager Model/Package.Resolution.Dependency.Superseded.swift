@@ -1,6 +1,7 @@
 extension Package.Resolution.Dependency {
 
-    @frozen public struct Superseded: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
+    public struct Superseded: Swift::Sendable, Swift::Hashable {
 
         public let reference: Package.Resolution.Reference
 

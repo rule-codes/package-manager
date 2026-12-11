@@ -1,6 +1,7 @@
 extension Package.Resolution.Checkout {
 
-    @frozen public enum Pin: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
+    public enum Pin: Swift::Sendable, Swift::Hashable {
 
         case branch(Swift::String)
 

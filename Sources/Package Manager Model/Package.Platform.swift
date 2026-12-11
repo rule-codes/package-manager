@@ -1,5 +1,6 @@
 extension Package {
-    @frozen public enum Platform: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
+    // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
+    public enum Platform: Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable {
         case macOS = "macos"
         case iOS = "ios"
         case tvOS = "tvos"

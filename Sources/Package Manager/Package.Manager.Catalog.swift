@@ -1,7 +1,8 @@
 public import Package_Manager_Model
 
 extension Package.Manager {
-    @frozen public struct Catalog: Sendable {
+    // UNFROZEN: a record still being designed, which gains fields.
+    public struct Catalog: Sendable {
         public let manifest: Swift.String
         public let toolchain: Swift.String
         public let evaluation: Package.Manifest.Evaluation

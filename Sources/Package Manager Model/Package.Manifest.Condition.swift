@@ -1,6 +1,7 @@
 extension Package.Manifest {
 
-    @frozen public struct Condition: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
+    public struct Condition: Swift::Sendable, Swift::Hashable {
 
         public let platforms: [Swift::String]
 

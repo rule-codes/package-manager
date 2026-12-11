@@ -1,6 +1,7 @@
 extension Package.Resolution {
 
-    @frozen public struct Checkout: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
+    public struct Checkout: Swift::Sendable, Swift::Hashable {
 
         public let revision: Swift::String
 

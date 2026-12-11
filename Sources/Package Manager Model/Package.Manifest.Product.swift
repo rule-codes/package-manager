@@ -1,6 +1,7 @@
 extension Package.Manifest {
 
-    @frozen public struct Product: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
+    public struct Product: Swift::Sendable, Swift::Hashable {
 
         public let name: Package.Product.Name
 

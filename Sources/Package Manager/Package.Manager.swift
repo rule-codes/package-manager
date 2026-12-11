@@ -9,7 +9,8 @@ internal import URI
 
 extension Package {
 
-    @frozen public struct Manager: Sendable {
+    // UNFROZEN: a record still being designed, which gains fields.
+    public struct Manager: Sendable {
         public let executable: Swift.String
 
         public init(executable: Swift.String = Package.Manager.launcher) {

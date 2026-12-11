@@ -1,6 +1,6 @@
 extension Package.Manifest {
 
-    @frozen public enum Source {}
+    public enum Source {}
 }
 
 extension Package.Manifest.Source {

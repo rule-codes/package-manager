@@ -1,6 +1,7 @@
 extension Package.Manifest.Dependency {
 
-    @frozen public struct Repository: Swift.Sendable, Swift.Hashable {
+    // UNFROZEN: a record still being designed, which gains fields.
+    public struct Repository: Swift.Sendable, Swift.Hashable {
         public let url: Location
         public let branch: Swift.String?
         public let document: Swift.String

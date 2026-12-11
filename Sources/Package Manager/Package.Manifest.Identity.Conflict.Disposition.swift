@@ -1,6 +1,7 @@
 extension Package.Manifest.Identity.Conflict {
 
-    @frozen public enum Disposition: Swift.Sendable, Swift.Hashable {
+    // UNFROZEN: a list of kinds, which grows as the package does.
+    public enum Disposition: Swift.Sendable, Swift.Hashable {
         case fatal
         case stalePin
     }

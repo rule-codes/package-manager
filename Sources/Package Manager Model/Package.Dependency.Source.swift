@@ -2,7 +2,8 @@ public import URI
 
 extension Package.Dependency {
 
-    @frozen public enum Source: Swift::Sendable, Swift::Hashable {
+    // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
+    public enum Source: Swift::Sendable, Swift::Hashable {
 
         case path(Swift::String)
 
