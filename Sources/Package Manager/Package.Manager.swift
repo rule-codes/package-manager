@@ -199,21 +199,6 @@ extension Package.Manager {
             }
         try run(arguments, at: directory, timeout: timeout)
     }
-
-    @_disfavoredOverload
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: unedit($0, at: $1, changes: $2 ? .discarded : .kept, timeout: $3)"
-    )
-    public func unedit(
-        _ identity: Swift.String,
-        at directory: File.Directory,
-        force: Swift.Bool,
-        timeout: Swift.Duration = .seconds(120)
-    ) throws(Error) {
-        try unedit(identity, at: directory, changes: force ? .discarded : .kept, timeout: timeout)
-    }
 }
 
 extension Package.Manager {

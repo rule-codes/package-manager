@@ -146,33 +146,3 @@ extension Package.Manifest.Clause {
         return nil
     }
 }
-
-extension Package.Manifest.Clause {
-
-    @available(*, deprecated, renamed: "declared.url")
-    public var declaredURL: Package.Manifest.Dependency.Location? {
-        declared.url
-    }
-
-    @available(*, deprecated, renamed: "declared.path")
-    // swift-linter:disable:next raw concept
-    // REASON: the forwarder of `declared.path`, which holds the same text; see there.
-    public var declaredPath: Swift.String? {
-        declared.path
-    }
-
-    @available(*, deprecated, renamed: "declared.branch")
-    public var declaredBranch: Swift.String? {
-        declared.branch
-    }
-
-    @available(*, deprecated, message: "rewrite: Package.Manifest.Clause.Declared($0).url")
-    public static func declaredURL(in text: Swift.String) -> Package.Manifest.Dependency.Location? {
-        Declared(text).url
-    }
-
-    @available(*, deprecated, message: "rewrite: Package.Manifest.Clause.Declared($0).path")
-    public static func declaredPath(in text: Swift.String) -> Swift.String? {
-        Declared(text).path
-    }
-}

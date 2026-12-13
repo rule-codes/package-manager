@@ -12,9 +12,3 @@ extension Package.Platform {
         }
     }
 }
-
-extension Package {
-
-    @available(*, deprecated, renamed: "Package.Platform.Deployment")
-    public typealias SupportedPlatform = Package.Platform.Deployment
-}
