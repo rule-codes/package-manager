@@ -29,7 +29,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
-        .package(url: "https://github.com/rule-codes/msgpack-org-messagepack", branch: "main"),
+        .package(url: "https://github.com/rule-codes/messagepack", branch: "main"),
     ],
     targets: [
         .target(
@@ -64,7 +64,7 @@ let package = Package(
                 .product(name: "JSON Standard Library Integration", package: "json"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Msgpack Messagepack", package: "msgpack-org-messagepack"),
+                .product(name: "Messagepack", package: "messagepack"),
             ]
         ),
         .testTarget(
@@ -73,7 +73,7 @@ let package = Package(
                 .target(name: "Package Manager"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Msgpack Messagepack", package: "msgpack-org-messagepack"),
+                .product(name: "Messagepack", package: "messagepack"),
                 .product(name: "Process", package: "process"),
             ]
         ),

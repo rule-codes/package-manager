@@ -1,6 +1,6 @@
 public import File_System
 internal import Kernel
-internal import Msgpack_Messagepack
+internal import Messagepack
 public import Package_Manager_Model
 
 extension Package.Build {
@@ -261,12 +261,12 @@ extension Package.Build.Plan {
 extension Package.Build.Plan {
 
     internal static func commands(in bytes: [Byte]) -> [[Swift.String]]? {
-        var reader = Msgpack.MessagePack.Reader(bytes)
+        var reader = MessagePack.Reader(bytes)
         var commands: [[Swift.String]] = []
-        var pending: Msgpack.MessagePack.Token?
-        do throws(Msgpack.MessagePack.Error) {
+        var pending: MessagePack.Token?
+        do throws(MessagePack.Error) {
             while true {
-                let current: Msgpack.MessagePack.Token
+                let current: MessagePack.Token
                 if let token = pending {
                     current = token
                     pending = nil
