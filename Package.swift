@@ -64,7 +64,7 @@ let package = Package(
                 .product(name: "JSON Standard Library Integration", package: "json"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Messagepack", package: "messagepack"),
+                .product(name: "MessagePack", package: "messagepack"),
             ]
         ),
         .testTarget(
@@ -73,7 +73,7 @@ let package = Package(
                 .target(name: "Package Manager"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Messagepack", package: "messagepack"),
+                .product(name: "MessagePack", package: "messagepack"),
                 .product(name: "Process", package: "process"),
             ]
         ),

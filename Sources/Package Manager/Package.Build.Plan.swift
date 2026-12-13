@@ -1,6 +1,6 @@
 public import File_System
 internal import Kernel
-internal import Messagepack
+internal import MessagePack
 public import Package_Manager_Model
 
 extension Package.Build {
