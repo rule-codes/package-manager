@@ -50,9 +50,9 @@ extension Package.Resolved {
         guard state["revision"].isString else { throw .pin(identity: identity) }
         let revision = Swift::String(state["revision"])
 
-        var resolvedFrom: Package.Resolution.Checkout.Pin?
+        var origin: Package.Resolution.Checkout.Pin?
         if state["branch"].isString {
-            resolvedFrom = .branch(Swift::String(state["branch"]))
+            origin = .branch(Swift::String(state["branch"]))
         } else if state["version"].isString {
             var input = [Byte](utf8: Swift::String(state["version"]))[...]
             let parsed: Version.Semantic?
@@ -62,13 +62,13 @@ extension Package.Resolved {
                 parsed = nil
             }
             guard let parsed, input.isEmpty else { throw .pin(identity: identity) }
-            resolvedFrom = .version(parsed)
+            origin = .version(parsed)
         }
         return .init(
             identity: .init(identity),
             location: Swift::String(record["location"]),
             kind: kind,
-            state: .init(revision: revision, resolvedFrom: resolvedFrom)
+            state: .init(revision: revision, origin: origin)
         )
     }
 }

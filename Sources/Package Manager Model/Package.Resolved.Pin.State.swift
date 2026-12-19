@@ -5,11 +5,11 @@ extension Package.Resolved.Pin {
 
         public let revision: Swift::String
 
-        public let resolvedFrom: Package.Resolution.Checkout.Pin?
+        public let origin: Package.Resolution.Checkout.Pin?
 
-        public init(revision: Swift::String, resolvedFrom: Package.Resolution.Checkout.Pin? = nil) {
+        public init(revision: Swift::String, origin: Package.Resolution.Checkout.Pin? = nil) {
             self.revision = revision
-            self.resolvedFrom = resolvedFrom
+            self.origin = origin
         }
     }
 }
