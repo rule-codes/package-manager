@@ -1,4 +1,5 @@
 import Package_Manager
+import Path
 import Testing
 
 enum `Package.Manifest.Clause Tests` {}
@@ -33,7 +34,7 @@ extension `Package.Manifest.Clause Tests`.Test.Unit {
         #expect(clauses.count == 3)
         #expect(clauses[0].declared.url?.text == "https://github.com/foo/swift-alpha.git")
         #expect(clauses[1].declared.url?.text == "https://github.com/foo/swift-beta.git")
-        #expect(clauses[2].declared.path == "../swift-gamma")
+        #expect(clauses[2].declared.path?.string == "../swift-gamma")
     }
 
     @Test
@@ -120,7 +121,7 @@ extension `Package.Manifest.Clause Tests`.Test.`Edge Case` {
     func `a parenthesis inside a quoted path does not truncate the clause`() {
         let source = "deps: [.package(path: \"/tmp/a(b)/swift-x\")]"
         let clause = Package.Manifest.Clause.all(in: source).first
-        #expect(clause?.declared.path == "/tmp/a(b)/swift-x")
+        #expect(clause?.declared.path?.string == "/tmp/a(b)/swift-x")
         #expect(clause?.text == ".package(path: \"/tmp/a(b)/swift-x\")")
     }
 

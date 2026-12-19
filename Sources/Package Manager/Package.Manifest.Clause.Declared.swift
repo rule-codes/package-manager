@@ -1,4 +1,5 @@
 public import Package_Manager_Model
+public import Path
 
 extension Package.Manifest.Clause {
 
@@ -18,10 +19,13 @@ extension Package.Manifest.Clause.Declared {
         quoted(after: "url:").flatMap { Package.Manifest.Dependency.Location($0) }
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: a .package(path:) argument as a manifest spells it, usually relative, read back and never opened here; looked at Path::Path, which refuses the empty text a clause may hold, and Package.Dependency.Source.path, which holds this same text raw in Package_Manager_Model.
-    public var path: Swift.String? {
-        quoted(after: "path:")
+    public var path: Path::Path? {
+        guard let text = quoted(after: "path:") else { return nil }
+        do {
+            return try Path::Path(validating: text)
+        } catch {
+            return nil
+        }
     }
 
     public var branch: Swift.String? {
