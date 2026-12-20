@@ -1,4 +1,6 @@
 #if !hasFeature(Embedded)
+    import Path
+
     extension Package.Manifest: Codable {
         private enum CodingKeys: Swift::String, CodingKey {
             case name
@@ -142,7 +144,13 @@
             let source: Package.Dependency.Source
             switch evaluation.source {
             case .fileSystem(_, let path):
-                source = .path(path)
+                do throws(Path::Path.Error) {
+                    source = .path(try Path::Path(validating: path))
+                } catch {
+                    throw Package.Manifest.Evaluation._corrupt(
+                        "fileSystem.path '\(path)' is not a valid path: \(error)"
+                    )
+                }
 
             case .sourceControl(_, .remote(let url), let requirement):
                 source = .url(url, requirement)

@@ -1,5 +1,6 @@
 import Foundation
 import IETF_RFC_3986
+import Path
 import Testing
 import URI
 

@@ -4,6 +4,7 @@ internal import IETF_RFC_3986
 internal import JSON
 internal import JSON_Standard_Library_Integration
 public import Package_Manager_Model
+internal import Path
 internal import Process
 internal import URI
 
@@ -356,7 +357,13 @@ extension Package.Manager {
 
         if let record = json["fileSystem"].array?.first {
             let identity = try string(record["identity"], key: "fileSystem.identity")
-            let path = try string(record["path"], key: "fileSystem.path")
+            let text = try string(record["path"], key: "fileSystem.path")
+            let path: Path::Path
+            do throws(Path::Path.Error) {
+                path = try Path::Path(validating: text)
+            } catch {
+                throw .typeMismatch(expected: "a valid path", got: "'\(text)': \(error)")
+            }
             return .init(
                 source: .path(path),
                 name: Package.Name(_unchecked: identity),

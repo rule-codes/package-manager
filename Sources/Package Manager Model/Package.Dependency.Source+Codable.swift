@@ -1,4 +1,5 @@
 internal import IETF_RFC_3986
+internal import Path
 internal import URI
 
 #if !hasFeature(Embedded)
@@ -16,7 +17,7 @@ internal import URI
             let kind = try container.decode(Kind.self, forKey: .kind)
             switch kind {
             case .path:
-                self = .path(try container.decode(Swift::String.self, forKey: .path))
+                self = .path(try container.decode(Path::Path.self, forKey: .path))
 
             case .url:
                 let urlString = try container.decode(Swift::String.self, forKey: .url)

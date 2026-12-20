@@ -1,3 +1,4 @@
+internal import Path
 internal import URI
 
 extension Package.Manifest {
