@@ -1,8 +1,8 @@
-internal import FIPS_180_4
 public import File_System
 internal import IETF_RFC_3986
 internal import JSON
 internal import JSON_Standard_Library_Integration
+internal import NIST_FIPS_180_4
 public import Package_Manager_Model
 internal import Path
 internal import Process
