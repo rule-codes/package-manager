@@ -64,7 +64,7 @@ extension Package.Manager {
         )
     }
 
-    private func manifestSource(
+    internal func manifestSource(
         at directory: File.Directory
     ) throws(Error) -> [Byte] {
         var source = try contents(of: directory[file: File.Path.Component(unchecked: "Package.swift")], in: directory)
@@ -293,6 +293,69 @@ extension Package.Manager {
 }
 
 extension Package.Manager {
+
+    public func evaluation(
+        at directory: File.Directory,
+        timeout: Swift.Duration = .seconds(120),
+        scratch: Swift.String? = nil,
+        cache: File.Directory?
+    ) throws(Error) -> Package.Manifest.Evaluation {
+        guard let cache else {
+            return try evaluation(at: directory, timeout: timeout, scratch: scratch)
+        }
+        let key = try cacheKey(at: directory, timeout: timeout)
+        let stored = cache[file: File.Path.Component(unchecked: "\(key).json")]
+        if let text = Self.read(stored) {
+            do throws(DecodingError) {
+                return try Self.parse(text).decode(Package.Manifest.Evaluation.self)
+            } catch {}
+        }
+        let json = try dump(at: directory, timeout: timeout, scratch: scratch)
+        let evaluation: Package.Manifest.Evaluation
+        do throws(DecodingError) {
+            evaluation = try json.decode(Package.Manifest.Evaluation.self)
+        } catch {
+            throw .manifest
+        }
+        do {
+            try cache.create.recursive()
+            try stored.write.atomic(json.serialize())
+        } catch {}
+        return evaluation
+    }
+
+    internal func cacheKey(
+        at directory: File.Directory,
+        timeout: Swift.Duration
+    ) throws(Error) -> Swift.String {
+        let source = try manifestSource(at: directory)
+        let toolchain = try toolchain(timeout: timeout)
+        let manifest = NIST.FIPS.`180`.`4`.SHA256.digest(source).hex
+        let version = NIST.FIPS.`180`.`4`.SHA256.digest(toolchain).hex
+        return "\(manifest)-\(version)"
+    }
+
+    private static func read(_ file: File) -> Swift.String? {
+        do {
+            let bytes: [Byte] = try file.read.full { bytes in
+                var copy = [Byte]()
+                copy.reserveCapacity(bytes.count)
+                for index in bytes.indices { copy.append(bytes[index]) }
+                return copy
+            }
+            return Swift.String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+        } catch {
+            return nil
+        }
+    }
+
+    private static func parse(_ text: Swift.String) throws(DecodingError) -> JSON {
+        do throws(JSON.Error) {
+            return try JSON.parse(text)
+        } catch {
+            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "unreadable cache"))
+        }
+    }
 
     public func evaluation(
         at directory: File.Directory,

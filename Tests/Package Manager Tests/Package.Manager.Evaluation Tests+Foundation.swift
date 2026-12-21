@@ -26,6 +26,16 @@ enum Fixture {
         return (root.path, package.path, scratch.path)
     }
 
+    static func files(in path: Swift.String) -> [Swift.String] {
+        let names: [Swift.String]
+        do {
+            names = try FileManager.default.contentsOfDirectory(atPath: path)
+        } catch {
+            return []
+        }
+        return names.sorted().map { path + "/" + $0 }
+    }
+
     static func remove(_ path: Swift.String) {
         do {
             try FileManager.default.removeItem(atPath: path)

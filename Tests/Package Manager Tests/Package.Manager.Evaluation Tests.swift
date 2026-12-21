@@ -276,6 +276,47 @@ extension `Package.Manager Tests` {
                 #expect(bare.manifest != versioned.manifest)
             }
 
+            @Test
+            func `an evaluation with a cache reads an unchanged manifest from the cache`() throws {
+                let fixture = try Self.fixture()
+                defer { Fixture.remove(fixture.root) }
+                let directory = try File.Directory(validating: fixture.package)
+                let cache = try File.Directory(validating: fixture.root + "/manifests")
+
+                let first = try Package.Manager().evaluation(at: directory, scratch: fixture.scratch, cache: cache)
+                let stored = try #require(Fixture.files(in: fixture.root + "/manifests").first)
+                #expect(Fixture.replace("fixture", with: "cached", in: stored))
+                let second = try Package.Manager().evaluation(at: directory, scratch: fixture.scratch, cache: cache)
+
+                #expect(first.name == "fixture")
+                #expect(second.name == "cached")
+            }
+
+            @Test
+            func `an evaluation with a cache reads a changed manifest again`() throws {
+                let fixture = try Self.fixture()
+                defer { Fixture.remove(fixture.root) }
+                let directory = try File.Directory(validating: fixture.package)
+                let cache = try File.Directory(validating: fixture.root + "/manifests")
+
+                _ = try Package.Manager().evaluation(at: directory, scratch: fixture.scratch, cache: cache)
+                #expect(
+                    Fixture.write(
+                        """
+                        // swift-tools-version: 6.4
+                        import PackageDescription
+
+                        let package = Package(name: "renamed")
+                        """,
+                        to: fixture.package + "/Package.swift"
+                    )
+                )
+                let second = try Package.Manager().evaluation(at: directory, scratch: fixture.scratch, cache: cache)
+
+                #expect(second.name == "renamed")
+                #expect(Fixture.files(in: fixture.root + "/manifests").count == 2)
+            }
+
             #if !os(Windows)
                 @Test
                 func `catalog fails when the manifest changes during evaluation`() throws {
