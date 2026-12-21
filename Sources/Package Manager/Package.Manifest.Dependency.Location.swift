@@ -1,3 +1,5 @@
+public import Package_Manager_Model
+
 extension Package.Manifest.Dependency {
 
     @frozen public struct Location: Swift.Sendable, Swift.Hashable {

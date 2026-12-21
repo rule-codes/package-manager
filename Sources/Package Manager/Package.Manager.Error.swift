@@ -1,3 +1,4 @@
+public import Package_Manager_Model
 public import Process
 
 extension Package.Manager {

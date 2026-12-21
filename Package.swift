@@ -21,6 +21,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/package", branch: "main"),
         .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser", "Bytes"]),
         .package(url: "https://github.com/rule-codes/uri", branch: "main"),
@@ -36,6 +37,7 @@ let package = Package(
             name: "Package Manager Model",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Package", package: "package"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Version", package: "version"),
@@ -56,6 +58,7 @@ let package = Package(
             name: "Package Manager",
             dependencies: [
                 .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .target(name: "Package Manager Model"),
                 .product(name: "URI", package: "uri"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
@@ -71,6 +74,7 @@ let package = Package(
             name: "Package Manager Tests",
             dependencies: [
                 .target(name: "Package Manager"),
+                .target(name: "Package Manager Model"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Path", package: "path"),
                 .product(name: "MessagePack", package: "messagepack"),

@@ -1,6 +1,7 @@
 #if os(macOS)
     import File_System
     import Package_Manager
+    import Package_Manager_Model
     import Testing
 
     extension `Package.Manager Tests` {

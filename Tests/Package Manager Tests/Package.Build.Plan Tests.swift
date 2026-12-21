@@ -2,6 +2,7 @@ import Byte
 import File_System
 import MessagePack
 import Package_Manager
+import Package_Manager_Model
 import Testing
 
 extension `Package.Manager Tests` {

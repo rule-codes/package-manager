@@ -1,4 +1,5 @@
 import Package_Manager
+import Package_Manager_Model
 import Testing
 
 enum `Package.Manifest.Dependency.Location Tests` {}

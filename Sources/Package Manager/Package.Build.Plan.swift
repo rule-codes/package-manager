@@ -231,13 +231,18 @@ extension Package.Build.Plan {
         let used = Swift.String(decoding: Self.contents(of: history.string) ?? [], as: UTF8.self)
             .split(whereSeparator: \.isNewline)
             .map { $0 + ".xcbuilddata" }
+        var latest: [Swift.String: Int] = [:]
+        latest.reserveCapacity(used.count)
+        for (position, name) in used.enumerated() {
+            latest[Swift.String(name)] = position
+        }
         let found = entries.compactMap { entry -> (path: File.Path, modified: Time.Instant, used: Int)? in
             guard let name = Swift.String(entry.name), name.hasSuffix(".xcbuilddata"),
                 let path = entry.validPath
             else { return nil }
             let store = (File.Directory(path) / File.Path.Component(unchecked: "task-store.msgpack")).path
             do throws(Kernel.File.Stats.Error) {
-                return (store, try File(store).stat.info.times.modification, used.lastIndex { $0 == name } ?? -1)
+                return (store, try File(store).stat.info.times.modification, latest[name] ?? -1)
             } catch {
                 return nil
             }

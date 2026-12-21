@@ -1,3 +1,5 @@
+public import Package_Manager_Model
+
 extension Package.Manifest.Identity.Conflict {
 
     // UNFROZEN: a record still being designed, which gains fields.

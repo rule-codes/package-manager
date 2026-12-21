@@ -1,3 +1,4 @@
+internal import Cardinal
 internal import JSON
 public import Package_Manager_Model
 
@@ -35,7 +36,7 @@ extension Package.Resolved {
         for record in records {
             pins.append(try Self.pin(record))
         }
-        self.init(version: version, pins: pins)
+        self.init(version: Cardinal(UInt(version)), pins: pins)
     }
 
     private static func pin(_ record: JSON) throws(Package.Resolved.Error) -> Package.Resolved.Pin {

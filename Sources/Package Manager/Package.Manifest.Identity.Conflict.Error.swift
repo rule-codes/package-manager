@@ -1,3 +1,5 @@
+public import Package_Manager_Model
+
 extension Package.Manifest.Identity.Conflict {
 
     // UNFROZEN: a list of failures, which grows as the package does.
