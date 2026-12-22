@@ -39,28 +39,27 @@ extension Package.Manifest {
     public static func recognizes(_ source: [Byte]) -> Swift::Bool {
         let tokens: [Package.Dependency.Declaration.Parser.Token]
         do throws(Package.Dependency.Declaration.Parser.Error) {
-            tokens = try Package.Dependency.Declaration.Parser().tokenize(source.map(\.underlying))
+            tokens = try Package.Dependency.Declaration.Parser().tokenize(source.lazy.map(\.underlying))
         } catch {
             return false
         }
-        let kinds = tokens.map(\.kind)
-        for index in kinds.indices {
-            if kinds[index] == .identifier("import"),
-                index + 1 < kinds.count,
-                kinds[index + 1] == .identifier("PackageDescription")
+        for index in tokens.indices {
+            if tokens[index].kind == .identifier("import"),
+                index + 1 < tokens.count,
+                tokens[index + 1].kind == .identifier("PackageDescription")
             {
                 return true
             }
-            guard kinds[index] == .identifier("let") || kinds[index] == .identifier("var"),
-                index + 1 < kinds.count,
-                kinds[index + 1] == .identifier("package")
+            guard tokens[index].kind == .identifier("let") || tokens[index].kind == .identifier("var"),
+                index + 1 < tokens.count,
+                tokens[index + 1].kind == .identifier("package")
             else { continue }
-            let call = kinds.indices.dropFirst(index + 2).prefix(3)
+            let call = tokens.indices.dropFirst(index + 2).prefix(3)
             guard
                 call.contains(where: { position in
-                    kinds[position] == .identifier("Package")
-                        && position + 1 < kinds.count
-                        && kinds[position + 1] == .punctuation(0x28)
+                    tokens[position].kind == .identifier("Package")
+                        && position + 1 < tokens.count
+                        && tokens[position + 1].kind == .punctuation(0x28)
                 })
             else { continue }
             return true

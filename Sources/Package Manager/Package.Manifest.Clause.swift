@@ -13,39 +13,11 @@ extension Package.Manifest {
 extension Package.Manifest.Clause {
 
     public static func all(in source: Swift.String) -> [Self] {
-        let bytes = [Swift.UInt8](source.utf8)
-        let marker = [Swift.UInt8](".package".utf8)
-
         var clauses: [Self] = []
         var index = 0
-        while let start = firstIndex(of: marker, in: bytes, from: index) {
-            var openParen = start + marker.count
-            while openParen < bytes.count,
-                bytes[openParen] == Swift.UInt8(ascii: " " as Swift.Unicode.Scalar)
-                    || bytes[openParen] == Swift.UInt8(ascii: "\t" as Swift.Unicode.Scalar)
-                    || bytes[openParen] == Swift.UInt8(ascii: "\n" as Swift.Unicode.Scalar)
-                    || bytes[openParen] == Swift.UInt8(ascii: "\r" as Swift.Unicode.Scalar)
-            {
-                openParen += 1
-            }
-            guard openParen < bytes.count,
-                bytes[openParen] == Swift.UInt8(ascii: "(" as Swift.Unicode.Scalar)
-            else {
-                index = start + marker.count
-                continue
-            }
-            guard let close = closingParen(in: bytes, after: openParen + 1) else {
-
-                break
-            }
-            let range = start..<(close + 1)
-            clauses.append(
-                .init(
-                    text: Swift.String(decoding: bytes[range], as: Swift.UTF8.self),
-                    range: range
-                )
-            )
-            index = close + 1
+        while let clause = first(in: source, from: index) {
+            clauses.append(clause)
+            index = clause.range.upperBound
         }
         return clauses
     }
@@ -54,10 +26,14 @@ extension Package.Manifest.Clause {
         identity: Swift.String,
         in source: Swift.String
     ) -> Self? {
-        all(in: source).first { clause in
-            guard let url = clause.declared.url else { return false }
-            return Self.identity(ofURL: url) == identity
+        var index = 0
+        while let clause = first(in: source, from: index) {
+            if let url = clause.declared.url, Self.identity(ofURL: url) == identity {
+                return clause
+            }
+            index = clause.range.upperBound
         }
+        return nil
     }
 
     public var declared: Declared {
@@ -89,7 +65,44 @@ extension Package.Manifest.Clause {
 
 extension Package.Manifest.Clause {
 
-    private static func closingParen(in bytes: [Swift.UInt8], after start: Swift.Int) -> Swift.Int? {
+    internal static func first(in source: Swift.String, from: Swift.Int) -> Self? {
+        let bytes = source.utf8Span.span
+        let marker: Swift.String = ".package"
+        let length = marker.utf8.count
+        var index = from
+        while let start = firstIndex(of: marker, in: bytes, from: index) {
+            var openParen = start + length
+            while openParen < bytes.count,
+                bytes[openParen] == Swift.UInt8(ascii: " " as Swift.Unicode.Scalar)
+                    || bytes[openParen] == Swift.UInt8(ascii: "\t" as Swift.Unicode.Scalar)
+                    || bytes[openParen] == Swift.UInt8(ascii: "\n" as Swift.Unicode.Scalar)
+                    || bytes[openParen] == Swift.UInt8(ascii: "\r" as Swift.Unicode.Scalar)
+            {
+                openParen += 1
+            }
+            guard openParen < bytes.count,
+                bytes[openParen] == Swift.UInt8(ascii: "(" as Swift.Unicode.Scalar)
+            else {
+                index = start + length
+                continue
+            }
+            guard let close = closingParen(in: bytes, after: openParen + 1) else { return nil }
+            let range = start..<(close + 1)
+            return .init(text: text(of: range, in: source), range: range)
+        }
+        return nil
+    }
+
+    internal static func text(
+        of range: Swift.Range<Swift.Int>,
+        in source: Swift.String
+    ) -> Swift.String {
+        let lower = source.utf8.index(source.utf8.startIndex, offsetBy: range.lowerBound)
+        let upper = source.utf8.index(lower, offsetBy: range.count)
+        return Swift.String(decoding: source.utf8[lower..<upper], as: Swift.UTF8.self)
+    }
+
+    private static func closingParen(in bytes: Swift.Span<Swift.UInt8>, after start: Swift.Int) -> Swift.Int? {
         let quote = Swift.UInt8(ascii: "\"" as Swift.Unicode.Scalar)
         let backslash = Swift.UInt8(ascii: "\\" as Swift.Unicode.Scalar)
         let open = Swift.UInt8(ascii: "(" as Swift.Unicode.Scalar)
@@ -128,11 +141,12 @@ extension Package.Manifest.Clause {
     }
 
     internal static func firstIndex(
-        of needle: [Swift.UInt8],
-        in haystack: [Swift.UInt8],
+        of needle: Swift.String,
+        in haystack: Swift.Span<Swift.UInt8>,
         from: Swift.Int
     ) -> Swift.Int? {
-        guard !needle.isEmpty, haystack.count >= needle.count else { return nil }
+        let needle = needle.utf8Span.span
+        guard needle.count > 0, haystack.count >= needle.count else { return nil }
         var start = from
         let last = haystack.count - needle.count
         while start <= last {

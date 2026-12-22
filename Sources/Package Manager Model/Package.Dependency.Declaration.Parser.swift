@@ -170,7 +170,9 @@ extension Array {
 }
 
 extension Package.Dependency.Declaration.Parser {
-    func tokenize(_ bytes: [UInt8]) throws(Error) -> [Token] {
+    func tokenize<Bytes: RandomAccessCollection<UInt8>>(
+        _ bytes: Bytes
+    ) throws(Error) -> [Token] where Bytes.Index == Swift::Int {
         var tokens = [Token]()
         var index = 0
         var line = 1
@@ -256,8 +258,8 @@ extension Package.Dependency.Declaration.Parser {
         return tokens
     }
 
-    private func string(
-        in bytes: [UInt8],
+    private func string<Bytes: RandomAccessCollection<UInt8>>(
+        in bytes: Bytes,
         at start: Swift::Int,
         line: inout Swift::Int
     ) throws(Error) -> (
@@ -265,7 +267,7 @@ extension Package.Dependency.Declaration.Parser {
         interpolated: Swift::Bool,
         line: Swift::Int,
         next: Swift::Int
-    )? {
+    )? where Bytes.Index == Swift::Int {
         var hashes = 0
         var quote = start
         while quote < bytes.count, bytes[quote] == 0x23 {
@@ -342,12 +344,12 @@ extension Package.Dependency.Declaration.Parser {
         throw .unterminatedString(line: openingLine)
     }
 
-    private func closesString(
-        _ bytes: [UInt8],
+    private func closesString<Bytes: RandomAccessCollection<UInt8>>(
+        _ bytes: Bytes,
         at index: Swift::Int,
         hashes: Swift::Int,
         quotes: Swift::Int
-    ) -> Swift::Bool {
+    ) -> Swift::Bool where Bytes.Index == Swift::Int {
         guard index + quotes + hashes <= bytes.count else { return false }
         let closing = index + quotes
         return bytes[index..<closing].allSatisfy { $0 == 0x22 }

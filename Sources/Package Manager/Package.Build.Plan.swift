@@ -30,7 +30,7 @@ extension Package.Build {
                             ?? directory,
                         arguments: arguments
                     )
-                } else if Self.path(of: first)?.components.last.flatMap(Swift.String.init) == "codesign", command.count > 1, let signed = command.last {
+                } else if first == "codesign" || first.hasSuffix("/codesign"), command.count > 1, let signed = command.last {
                     signatures[signed] = Step(directory: directory, arguments: command)
                 } else {
                     let step = Step(directory: directory, arguments: command)

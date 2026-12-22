@@ -26,8 +26,16 @@ extension Package.Manifest.Redirection {
     }
 
     public static func clause(path: Path::Path) -> Swift.String {
-        let literal = path.string.replacing("\\", with: "\\\\").replacing("\"", with: "\\\"")
-        return ".package(path: \"\(literal)\")"
+        let text = path.string
+        var clause = ""
+        clause.reserveCapacity(text.utf8.count + 20)
+        clause += ".package(path: \""
+        for character in text {
+            if character == "\\" || character == "\"" { clause.append("\\") }
+            clause.append(character)
+        }
+        clause += "\")"
+        return clause
     }
 
     public static func restore(
@@ -35,10 +43,13 @@ extension Package.Manifest.Redirection {
         planned: Swift.String,
         declared: Swift.String
     ) throws(Error) -> Swift.String {
-        let located = Package.Manifest.Clause.all(in: source).first { $0.text == planned }
-        guard let clause = located else {
-            throw .composedClauseAbsent(planned: planned)
+        var index = 0
+        while let clause = Package.Manifest.Clause.first(in: source, from: index) {
+            if clause.text == planned {
+                return clause.replacing(with: declared, in: source)
+            }
+            index = clause.range.upperBound
         }
-        return clause.replacing(with: declared, in: source)
+        throw .composedClauseAbsent(planned: planned)
     }
 }
