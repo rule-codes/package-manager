@@ -59,8 +59,8 @@ extension Package.Manager {
             throw .manifestChanged(directory: directory.path.string)
         }
         return .init(
-            manifest: NIST.FIPS.`180`.`4`.SHA256.digest(before).hex,
-            toolchain: NIST.FIPS.`180`.`4`.SHA256.digest(toolchain).hex,
+            manifest: NIST.FIPS.`180-4`.SHA256.digest(before).hex,
+            toolchain: NIST.FIPS.`180-4`.SHA256.digest(toolchain).hex,
             evaluation: evaluation
         )
     }
@@ -320,8 +320,8 @@ extension Package.Manager {
     ) throws(Error) -> Swift.String {
         let source = try manifestSource(at: directory)
         let toolchain = try toolchain(timeout: timeout)
-        let manifest = NIST.FIPS.`180`.`4`.SHA256.digest(source).hex
-        let version = NIST.FIPS.`180`.`4`.SHA256.digest(toolchain).hex
+        let manifest = NIST.FIPS.`180-4`.SHA256.digest(source).hex
+        let version = NIST.FIPS.`180-4`.SHA256.digest(toolchain).hex
         return "\(manifest)-\(version)"
     }
 
