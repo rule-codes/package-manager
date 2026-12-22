@@ -1,4 +1,6 @@
 #if !hasFeature(Embedded)
+    internal import Git
+
     extension Package.Requirement: Codable {
         private enum CodingKeys: Swift::String, CodingKey {
             case kind
@@ -46,11 +48,11 @@
 
             case .branch:
                 let branch = try container.decode(Swift::String.self, forKey: .branch)
-                self = .branch(branch)
+                self = .branch(try Package.Manifest._parseBranch(branch))
 
             case .revision:
                 let revision = try container.decode(Swift::String.self, forKey: .revision)
-                self = .revision(revision)
+                self = .revision(try Package.Manifest._parseObject(revision))
             }
         }
 
@@ -103,11 +105,11 @@
 
             case .branch(let branch):
                 try container.encode(Kind.branch, forKey: .kind)
-                try container.encode(branch, forKey: .branch)
+                try container.encode(branch.description, forKey: .branch)
 
             case .revision(let revision):
                 try container.encode(Kind.revision, forKey: .kind)
-                try container.encode(revision, forKey: .revision)
+                try container.encode(revision.description, forKey: .revision)
             }
         }
     }

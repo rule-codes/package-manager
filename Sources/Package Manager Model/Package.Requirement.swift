@@ -1,3 +1,4 @@
+public import Git
 extension Package {
 
     // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
@@ -13,8 +14,8 @@ extension Package {
 
         case exact(Version.Semantic)
 
-        case branch(Swift::String)
+        case branch(Git.Branch)
 
-        case revision(Swift::String)
+        case revision(Git.Object.ID)
     }
 }

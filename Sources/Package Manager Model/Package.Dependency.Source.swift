@@ -1,3 +1,4 @@
+public import Git
 public import Path
 public import URI
 
@@ -35,7 +36,7 @@ extension Package.Dependency.Source {
     @inlinable
     public static func url(
         _ url: URI,
-        branch: Swift::String
+        branch: Git.Branch
     ) -> Self {
         .url(url, .branch(branch))
     }
@@ -43,7 +44,7 @@ extension Package.Dependency.Source {
     @inlinable
     public static func url(
         _ url: URI,
-        revision: Swift::String
+        revision: Git.Object.ID
     ) -> Self {
         .url(url, .revision(revision))
     }

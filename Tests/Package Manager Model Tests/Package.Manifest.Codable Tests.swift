@@ -1,4 +1,5 @@
 import Foundation
+import Git
 import IETF_RFC_3986
 import Path
 import Testing

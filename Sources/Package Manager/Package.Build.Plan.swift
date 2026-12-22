@@ -1,6 +1,7 @@
 public import File_System
 internal import Kernel
 internal import MessagePack
+internal import Package
 public import Package_Manager_Model
 
 extension Package.Build {
@@ -25,10 +26,11 @@ extension Package.Build {
                     let draft = Step(directory: directory, arguments: arguments)
                     guard let module = draft.value(after: "-module-name") else { continue }
                     compiles[module] = Step(
-                        directory: Self.directory(draft.value(after: "-working-directory")) ?? directory,
+                        directory: draft.value(after: "-working-directory").flatMap(Self.path(of:)).map { File.Directory($0) }
+                            ?? directory,
                         arguments: arguments
                     )
-                } else if Self.components(first).last == "codesign", command.count > 1, let signed = command.last {
+                } else if Self.path(of: first)?.components.last.flatMap(Swift.String.init) == "codesign", command.count > 1, let signed = command.last {
                     signatures[signed] = Step(directory: directory, arguments: command)
                 } else {
                     let step = Step(directory: directory, arguments: command)
@@ -47,7 +49,7 @@ extension Package.Build.Plan {
 
     public func replay(
         changed paths: [Swift.String],
-        product: Swift.String,
+        product: Package.Product.Name,
         timeout: Swift.Duration = .seconds(600)
     ) throws(Package.Build.Error) -> Package.Build.Replay {
         let started = ContinuousClock.now
@@ -58,10 +60,10 @@ extension Package.Build.Plan {
         var canonical: [Swift.String: Set<Swift.String>]?
         var modules: Set<Swift.String> = []
         for path in paths {
-            let names = [path, Self.canonical(path)].compactMap { $0 }
+            let names = [path, Self.resolved(path)].compactMap { $0 }
             var holders = sources.filter { !$0.value.isDisjoint(with: names) }.keys.map { $0 }
             if holders.isEmpty {
-                let resolved = canonical ?? sources.mapValues { Set($0.compactMap(Self.canonical)) }
+                let resolved = canonical ?? sources.mapValues { Set($0.compactMap(Self.resolved)) }
                 canonical = resolved
                 holders = resolved.filter { !$0.value.isDisjoint(with: names) }.keys.map { $0 }
             }
@@ -69,20 +71,20 @@ extension Package.Build.Plan {
             modules.formUnion(holders)
         }
         guard let output = self.output(of: product), let link = links[output] else {
-            return .refused(.unlinked(product: product))
+            return .refused(.unlinked(product: product.underlying))
         }
         let ordered = modules.sorted()
         for module in ordered {
             guard let step = compiles[module] else { continue }
             let interface = step.value(after: "-emit-module-path")
-            let before = interface.flatMap(Self.contents(of:))
+            let before = interface.flatMap(Self.contents(named:))
             do throws(Package.Build.Error) {
                 try step.run(timeout: timeout)
             } catch {
                 guard case .failed(_, let termination, let stdout, let stderr) = error else { throw error }
                 throw .compile(module: module, termination: termination, stdout: stdout, stderr: stderr)
             }
-            let after = interface.flatMap(Self.contents(of:))
+            let after = interface.flatMap(Self.contents(named:))
             guard before != nil, before == after else {
                 return .refused(.interface(module: module))
             }
@@ -98,56 +100,43 @@ extension Package.Build.Plan {
 
 extension Package.Build.Plan {
 
-    internal func output(of product: Swift.String) -> Swift.String? {
+    internal func output(of product: Package.Product.Name) -> Swift.String? {
         links.keys
-            .filter { path in
-                let components = Self.components(path)
-                return components.last == product[...] && components.dropLast(2).last == "Products"
+            .filter { output in
+                guard let components = Self.path(of: output)?.components else { return false }
+                return components.last.map(\.string) == product.underlying
+                    && components.dropLast(2).last.map(\.string) == "Products"
             }
             .min()
     }
 
     internal func merge(of compile: Package.Build.Step) -> Package.Build.Step? {
         guard let map = compile.value(after: "-output-file-map") else { return nil }
-        let directory = Self.parent(map)
+        let directory = Self.path(of: map)?.parent
         return links.values
-            .filter { step in step.links.map(Self.parent) == directory }
+            .filter { step in step.links.map { Self.path(of: $0)?.parent == directory } ?? false }
             .min { ($0.output ?? "") < ($1.output ?? "") }
     }
 
-    internal static func directory(_ path: Swift.String?) -> File.Directory? {
-        guard let path else { return nil }
+    internal static func path(of argument: Swift.String) -> File.Path? {
         do throws(File.Path.Error) {
-            return File.Directory(try File.Path(path))
+            return try File.Path(argument)
         } catch {
             return nil
         }
     }
 
-    internal static func canonical(_ path: Swift.String) -> Swift.String? {
-        do throws(File.Path.Error) {
-            let location = try File.Path(path)
-            do throws(File.System.Canonical.Error) {
-                return try File.System.Canonical.resolve(location).string
-            } catch {
-                return nil
-            }
+    internal static func resolved(_ argument: Swift.String) -> Swift.String? {
+        guard let location = path(of: argument) else { return nil }
+        do throws(File.System.Canonical.Error) {
+            return try File.System.Canonical.resolve(location).string
         } catch {
             return nil
         }
-    }
-
-    internal static func components(_ path: Swift.String) -> [Swift.Substring] {
-        path.split(whereSeparator: { $0 == "/" || $0 == "\\" })
-    }
-
-    internal static func parent(_ path: Swift.String) -> Swift.Substring {
-        guard let separator = path.lastIndex(where: { $0 == "/" || $0 == "\\" }) else { return "" }
-        return path[..<separator]
     }
 
     internal static func sources(of step: Package.Build.Step) -> Set<Swift.String> {
-        guard let list = step.list(".SwiftFileList"), let bytes = contents(of: list) else { return [] }
+        guard let list = step.list(".SwiftFileList"), let bytes = contents(named: list) else { return [] }
         let text = Swift.String(decoding: bytes, as: UTF8.self)
         var paths: Set<Swift.String> = []
         for line in text.split(whereSeparator: { $0 == "\n" || $0 == "\r\n" || $0 == "\r" }) {
@@ -183,13 +172,11 @@ extension Package.Build.Plan {
         #endif
     }
 
-    internal static func contents(of path: Swift.String) -> [UInt8]? {
-        let location: File.Path
-        do throws(File.Path.Error) {
-            location = try File.Path(path)
-        } catch {
-            return nil
-        }
+    internal static func contents(named argument: Swift.String) -> [UInt8]? {
+        path(of: argument).flatMap(contents(of:))
+    }
+
+    internal static func contents(of location: File.Path) -> [UInt8]? {
         do throws(Either<File.System.Read.Full.Error, Never>) {
             return try File(location).read.full { bytes in
                 var contents = [UInt8]()
@@ -207,7 +194,7 @@ extension Package.Build.Plan {
 extension Package.Build.Plan {
 
     public init?(
-        product: Swift.String,
+        product: Package.Product.Name,
         at directory: File.Directory,
         scratch: Swift.String? = nil,
         configuration: Package.Build.Configuration = .debug
@@ -228,7 +215,7 @@ extension Package.Build.Plan {
             return nil
         }
         let history = (data / File.Path.Component(unchecked: "prior-build-descriptions.txt")).path
-        let used = Swift.String(decoding: Self.contents(of: history.string) ?? [], as: UTF8.self)
+        let used = Swift.String(decoding: Self.contents(of: history) ?? [], as: UTF8.self)
             .split(whereSeparator: \.isNewline)
             .map { $0 + ".xcbuilddata" }
         var latest: [Swift.String: Int] = [:]
@@ -249,12 +236,12 @@ extension Package.Build.Plan {
         }
         let stores = found.sorted { $0.used == $1.used ? $0.modified > $1.modified : $0.used > $1.used }
         for store in stores {
-            guard let bytes = Self.contents(of: store.path.string),
+            guard let bytes = Self.contents(of: store.path),
                 let commands = Self.commands(in: bytes.map { Byte(bitPattern: $0) })
             else { continue }
             let plan = Package.Build.Plan(commands: commands, directory: directory)
             guard let output = plan.output(of: product),
-                Self.components(output).dropLast().last.map(Swift.String.init) == configuration.directory
+                Self.path(of: output)?.components.dropLast().last.map(\.string) == configuration.directory.string
             else { continue }
             self = plan
             return

@@ -1,10 +1,11 @@
 import Foundation
 import IETF_RFC_3986
+import Package_Manager_Model
 import Path
 import Testing
 import URI
 
-@testable import Package_Manager_Model
+@testable import Git
 
 enum `Package.Manager.Model Tests` {}
 
@@ -64,7 +65,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
 
     @Test
     func `Package.Requirement.revision round-trips through JSON`() throws {
-        let requirement = Package.Requirement.revision("abc123")
+        let requirement = Package.Requirement.revision(try Git.Object.ID("abc1230000000000000000000000000000000000"))
         let encoded = try JSONEncoder().encode(requirement)
         let decoded = try JSONDecoder().decode(Package.Requirement.self, from: encoded)
         #expect(decoded == requirement)

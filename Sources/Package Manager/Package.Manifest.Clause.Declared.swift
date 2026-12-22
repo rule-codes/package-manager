@@ -1,3 +1,4 @@
+public import Git
 public import Package_Manager_Model
 public import Path
 
@@ -28,8 +29,8 @@ extension Package.Manifest.Clause.Declared {
         }
     }
 
-    public var branch: Swift.String? {
-        quoted(after: "branch:")
+    public var branch: Git.Branch? {
+        quoted(after: "branch:").flatMap { Git.Branch(rawValue: $0) }
     }
 }
 

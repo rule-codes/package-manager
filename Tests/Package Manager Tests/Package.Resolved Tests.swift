@@ -1,3 +1,4 @@
+import Git
 import Package_Manager
 import Package_Manager_Model
 import Testing
@@ -92,7 +93,7 @@ extension `Package.Resolved Tests`.Test.Unit {
         let pin = try #require(resolved.pin(for: "swift-argument-parser"))
         #expect(pin.kind == .remoteSourceControl)
         #expect(pin.location == "https://github.com/apple/swift-argument-parser.git")
-        #expect(pin.state.revision == "fee6933f37fde9a5e12a1e4aeaa93fe60116ff2a")
+        #expect(pin.state.revision.rawValue == "fee6933f37fde9a5e12a1e4aeaa93fe60116ff2a")
         #expect(pin.state.origin == .version(.init(major: 1, minor: 2, patch: 2)))
     }
 
@@ -102,7 +103,7 @@ extension `Package.Resolved Tests`.Test.Unit {
         #expect(resolved.version == 3)
         #expect(resolved.pins.map(\.identity.underlying) == ["json", "swift-syntax", "pinned"])
         #expect(resolved.pins[0].state.origin == .branch("main"))
-        #expect(resolved.pins[0].state.revision == "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678")
+        #expect(resolved.pins[0].state.revision.rawValue == "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678")
         #expect(resolved.pins[1].state.origin != nil)
         #expect(resolved.pins[2].state.origin == nil)
         #expect(resolved.pin(for: "absent") == nil)

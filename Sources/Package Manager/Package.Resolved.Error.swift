@@ -1,4 +1,5 @@
 internal import Cardinal
+internal import Git
 internal import JSON
 public import Package_Manager_Model
 
@@ -49,7 +50,12 @@ extension Package.Resolved {
         else { throw .pin(identity: identity) }
         let state = record["state"]
         guard state["revision"].isString else { throw .pin(identity: identity) }
-        let revision = Swift::String(state["revision"])
+        let revision: Git.Object.ID
+        do throws(Git.Object.ID.Error) {
+            revision = try Git.Object.ID(Swift::String(state["revision"]))
+        } catch {
+            throw .pin(identity: identity)
+        }
 
         var origin: Package.Resolution.Checkout.Pin?
         if state["branch"].isString {

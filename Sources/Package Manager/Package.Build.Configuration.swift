@@ -1,3 +1,4 @@
+internal import File_System
 public import Package_Manager_Model
 
 extension Package.Build {
@@ -19,10 +20,10 @@ extension Package.Build.Configuration {
         }
     }
 
-    internal var directory: Swift.String {
+    internal var directory: File.Path.Component {
         switch self {
-        case .debug: "Debug"
-        case .release: "Release"
+        case .debug: File.Path.Component(unchecked: "Debug")
+        case .release: File.Path.Component(unchecked: "Release")
         }
     }
 }

@@ -20,23 +20,7 @@
                 Package.Manifest._ToolsVersionWire.self,
                 forKey: .toolsVersion
             )
-            let toolsVersion: Version.Tools
-            var toolsInput = [Byte](utf8: toolsWire._version)[...]
-            let parsedTools: Version.Tools?
-            do throws(Version.Tools.Parser.Error) {
-                parsedTools = try Version.Tools.parser.parse(&toolsInput)
-            } catch {
-                parsedTools = nil
-            }
-            guard let parsedTools, toolsInput.isEmpty else {
-                throw DecodingError.dataCorruptedError(
-                    forKey: .toolsVersion,
-                    in: container,
-                    debugDescription:
-                        "Invalid tools-version string '\(toolsWire._version)'"
-                )
-            }
-            toolsVersion = parsedTools
+            let toolsVersion = toolsWire._version
 
             let wireDependencies = try container.decode(
                 [Package.Manifest.Evaluation._DependencyWire].self,

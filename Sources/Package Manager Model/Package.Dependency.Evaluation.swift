@@ -1,3 +1,5 @@
+internal import Path
+
 extension Package.Dependency {
 
     // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
@@ -54,16 +56,13 @@ extension Package.Dependency.Evaluation {
 
             if let records = wire.fileSystem {
                 let record = try Package.Manifest.Evaluation._exactlyOne(records, "fileSystem")
-                guard !record.path.isEmpty else {
-                    throw Package.Manifest.Evaluation._corrupt("fileSystem.path is empty")
-                }
                 self.init(
                     source: .fileSystem(
                         identity: try Package.Manifest.Evaluation._identity(
                             record.identity,
                             "fileSystem"
                         ),
-                        path: record.path
+                        path: record.path.string
                     ),
                     traits: Package.Manifest.Evaluation._traits(record.traits)
                 )

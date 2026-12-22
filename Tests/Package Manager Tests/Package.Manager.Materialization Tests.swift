@@ -1,4 +1,5 @@
 import File_System
+import Git
 import Package_Manager
 import Package_Manager_Model
 import Path
@@ -30,7 +31,7 @@ extension `Package.Manager Tests` {
                     kind: .localSourceControl,
                     location: "/fixture/worktrees/swift-paths"
                 ),
-                state: .sourceControlCheckout(.init(revision: "9bbec44", pin: .branch("main"))),
+                state: .sourceControlCheckout(.init(revision: try Git.Object.ID("9bbec44787745de50bc80ed8191d055ba51ed2b5"), pin: .branch("main"))),
                 subpath: "swift-paths"
             )
 
@@ -50,7 +51,7 @@ extension `Package.Manager Tests` {
                     kind: .localSourceControl,
                     location: "/fixture/worktrees/swift-paths"
                 ),
-                state: .sourceControlCheckout(.init(revision: "9bbec44", pin: .branch("main"))),
+                state: .sourceControlCheckout(.init(revision: try Git.Object.ID("9bbec44787745de50bc80ed8191d055ba51ed2b5"), pin: .branch("main"))),
                 subpath: "swift-paths"
             )
 
@@ -92,7 +93,7 @@ extension `Package.Manager Tests` {
                     kind: .localSourceControl,
                     location: "/fixture/worktrees/swift-parser"
                 ),
-                checkout: .init(revision: "aaa111", pin: .branch("main")),
+                checkout: .init(revision: try Git.Object.ID("aaa1110000000000000000000000000000000000"), pin: .branch("main")),
                 subpath: "swift-parser"
             )
             let dependency = Package.Resolution.Dependency(
@@ -114,7 +115,7 @@ extension `Package.Manager Tests` {
             #expect(Self.text(path) == "/fixture/edited/swift-parser")
             #expect(path.string.contains("checkouts") == false)
 
-            #expect(dependency.state.superseded?.checkout.revision == "aaa111")
+            #expect(dependency.state.superseded?.checkout.revision.rawValue == "aaa1110000000000000000000000000000000000")
             #expect(dependency.revision == nil)
         }
     }

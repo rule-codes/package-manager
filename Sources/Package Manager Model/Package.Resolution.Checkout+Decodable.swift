@@ -8,7 +8,9 @@
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            let revision = try container.decode(Swift::String.self, forKey: .revision)
+            let revision = try Package.Manifest._parseObject(
+                container.decode(Swift::String.self, forKey: .revision)
+            )
 
             let branch = try container.decodeIfPresent(Swift::String.self, forKey: .branch)
             let version = try container.decodeIfPresent(Swift::String.self, forKey: .version)

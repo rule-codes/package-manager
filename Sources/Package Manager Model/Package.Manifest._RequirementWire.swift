@@ -1,16 +1,18 @@
+internal import Git
+
 extension Package.Manifest {
 
-    internal struct _RequirementWire: Codable {
+    internal struct _RequirementWire {
         let exact: [Swift::String]?
         let range: [_RangeBounds]?
-        let branch: [Swift::String]?
-        let revision: [Swift::String]?
+        let branch: [Git.Branch]?
+        let revision: [Git.Object.ID]?
 
         init(
             exact: [Swift::String]? = nil,
             range: [_RangeBounds]? = nil,
-            branch: [Swift::String]? = nil,
-            revision: [Swift::String]? = nil
+            branch: [Git.Branch]? = nil,
+            revision: [Git.Object.ID]? = nil
         ) {
             self.exact = exact
             self.range = range
@@ -79,5 +81,35 @@ extension Package.Requirement {
                     )
                 )
             }
+    }
+}
+
+extension Package.Manifest._RequirementWire: Codable {
+
+    private enum CodingKeys: Swift::String, CodingKey {
+        case exact
+        case range
+        case branch
+        case revision
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            exact: try container.decodeIfPresent([Swift::String].self, forKey: .exact),
+            range: try container.decodeIfPresent([Package.Manifest._RangeBounds].self, forKey: .range),
+            branch: try container.decodeIfPresent([Swift::String].self, forKey: .branch)?
+                .map(Package.Manifest._parseBranch),
+            revision: try container.decodeIfPresent([Swift::String].self, forKey: .revision)?
+                .map(Package.Manifest._parseObject)
+        )
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(exact, forKey: .exact)
+        try container.encodeIfPresent(range, forKey: .range)
+        try container.encodeIfPresent(branch?.map(\.description), forKey: .branch)
+        try container.encodeIfPresent(revision?.map(\.description), forKey: .revision)
     }
 }

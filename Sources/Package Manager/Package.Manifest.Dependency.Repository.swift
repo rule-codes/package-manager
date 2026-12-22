@@ -1,3 +1,4 @@
+public import Git
 public import Package_Manager_Model
 
 extension Package.Manifest.Dependency {
@@ -5,10 +6,10 @@ extension Package.Manifest.Dependency {
     // UNFROZEN: a record still being designed, which gains fields.
     public struct Repository: Swift.Sendable, Swift.Hashable {
         public let url: Location
-        public let branch: Swift.String?
+        public let branch: Git.Branch?
         public let document: Swift.String
 
-        public init(url: Location, branch: Swift.String?, document: Swift.String) {
+        public init(url: Location, branch: Git.Branch?, document: Swift.String) {
             self.url = url
             self.branch = branch
             self.document = document

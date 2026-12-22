@@ -1,3 +1,5 @@
+public import Git
+
 extension Package.Resolution {
 
     // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
@@ -23,5 +25,5 @@ extension Package.Resolution {
 
 extension Package.Resolution.Dependency {
 
-    public var revision: Swift::String? { state.checkout?.revision }
+    public var revision: Git.Object.ID? { state.checkout?.revision }
 }

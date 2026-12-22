@@ -1,4 +1,5 @@
 public import File_System
+internal import Git
 internal import IETF_RFC_3986
 internal import JSON
 internal import JSON_Standard_Library_Integration
@@ -205,13 +206,13 @@ extension Package.Manager {
 extension Package.Manager {
 
     public func build(
-        product: Swift.String,
+        product: Package.Product.Name,
         at directory: File.Directory,
         scratch: Swift.String? = nil,
         timeout: Swift.Duration = .seconds(1800),
         configuration: Package.Build.Configuration = .debug
     ) throws(Error) {
-        var arguments = launcherPrefix + ["build", "-c", configuration.name, "--product", product]
+        var arguments = launcherPrefix + ["build", "-c", configuration.name, "--product", product.underlying]
         if let scratch {
             arguments.append(contentsOf: ["--scratch-path", scratch])
         }
@@ -487,10 +488,20 @@ extension Package.Manager {
             return lower..<upper
         }
         if let value = json["branch"].array?.first {
-            return .branch(try string(value, key: "branch[0]"))
+            let name = try string(value, key: "branch[0]")
+            do throws(Git.Branch.Error) {
+                return .branch(try Git.Branch(name))
+            } catch {
+                throw .typeMismatch(expected: "a valid branch name", got: name)
+            }
         }
         if let value = json["revision"].array?.first {
-            return .revision(try string(value, key: "revision[0]"))
+            let object = try string(value, key: "revision[0]")
+            do throws(Git.Object.ID.Error) {
+                return .revision(try Git.Object.ID(object))
+            } catch {
+                throw .typeMismatch(expected: "a full object id", got: object)
+            }
         }
         throw .typeMismatch(
             expected: "exact|range|branch|revision requirement",

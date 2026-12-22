@@ -27,6 +27,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/uri", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
+        .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
@@ -38,6 +39,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Git", package: "git"),
                 .product(name: "Package", package: "package"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Version", package: "version"),
@@ -48,6 +50,7 @@ let package = Package(
         .testTarget(
             name: "Package Manager Model Tests",
             dependencies: [
+                .product(name: "Git", package: "git"),
                 .target(name: "Package Manager Model"),
                 .product(name: "Path", package: "path"),
                 .product(name: "URI", package: "uri"),
@@ -59,6 +62,8 @@ let package = Package(
             dependencies: [
                 .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Git", package: "git"),
+                .product(name: "Package", package: "package"),
                 .target(name: "Package Manager Model"),
                 .product(name: "URI", package: "uri"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
@@ -73,6 +78,7 @@ let package = Package(
         .testTarget(
             name: "Package Manager Tests",
             dependencies: [
+                .product(name: "Git", package: "git"),
                 .target(name: "Package Manager"),
                 .target(name: "Package Manager Model"),
                 .product(name: "File System", package: "file-system"),

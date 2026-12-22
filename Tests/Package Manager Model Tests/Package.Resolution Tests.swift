@@ -1,10 +1,11 @@
 import Foundation
 import IETF_RFC_3986
+import Package_Manager_Model
 import Path
 import Testing
 import URI
 
-@testable import Package_Manager_Model
+@testable import Git
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests` {
     @Suite struct Resolution {}
@@ -75,7 +76,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
             Issue.record("Expected .sourceControlCheckout, got \(dependency.state)")
             return
         }
-        #expect(checkout.revision == "9bbec44787745de50bc80ed8191d055ba51ed2b5")
+        #expect(checkout.revision.rawValue == "9bbec44787745de50bc80ed8191d055ba51ed2b5")
         #expect(checkout.pin == .branch("main"))
         #expect(dependency.state.path == nil)
         #expect(dependency.subpath == "swift-paths")
@@ -88,7 +89,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
                               "location": "https://github.com/swiftlang/swift-syntax.git",
                               "name": "swift-syntax" },
               "state": { "name": "sourceControlCheckout",
-                         "checkoutState": { "revision": "abc123", "version": "602.0.0" } },
+                         "checkoutState": { "revision": "abc1230000000000000000000000000000000000", "version": "602.0.0" } },
               "subpath": "swift-syntax", "basedOn": null }
             """
         let dependency = try #require(try decode(envelope(record)).dependencies.first)
@@ -105,7 +106,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
                               "location": "/fixture/checkouts/swift-dependencies",
                               "name": "swift-dependencies" },
               "state": { "name": "sourceControlCheckout",
-                         "checkoutState": { "revision": "def456", "branch": "1.6.1" } },
+                         "checkoutState": { "revision": "def4560000000000000000000000000000000000", "branch": "1.6.1" } },
               "subpath": "swift-dependencies", "basedOn": null }
             """
         let dependency = try #require(try decode(envelope(record)).dependencies.first)
@@ -134,7 +135,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
             { "packageRef": { "identity": "x", "kind": "localSourceControl",
                               "location": "/fixture/checkouts/x", "name": "x" },
               "state": { "name": "sourceControlCheckout",
-                         "checkoutState": { "revision": "r", "branch": "main", "version": "1.0.0" } },
+                         "checkoutState": { "revision": "f000000000000000000000000000000000000000", "branch": "main", "version": "1.0.0" } },
               "subpath": "x", "basedOn": null }
             """
         #expect(throws: DecodingError.self) { _ = try decode(envelope(record)) }
@@ -145,7 +146,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
         let record = """
             { "packageRef": { "identity": "x", "kind": "localSourceControl",
                               "location": "/fixture/checkouts/x", "name": "x" },
-              "state": { "name": "sourceControlCheckout", "checkoutState": { "revision": "r" } },
+              "state": { "name": "sourceControlCheckout", "checkoutState": { "revision": "f000000000000000000000000000000000000000" } },
               "subpath": "x", "basedOn": null }
             """
         #expect(throws: DecodingError.self) { _ = try decode(envelope(record)) }
@@ -177,7 +178,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
                                            "location": "/fixture/checkouts/swift-parser",
                                            "name": "swift-parser" },
                            "state": { "name": "sourceControlCheckout",
-                                      "checkoutState": { "revision": "aaa111", "branch": "main" } },
+                                      "checkoutState": { "revision": "aaa1110000000000000000000000000000000000", "branch": "main" } },
                            "subpath": "swift-parser", "basedOn": null } }
             """
         let dependency = try #require(try decode(envelope(record)).dependencies.first)
@@ -189,7 +190,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
 
         #expect(dependency.revision == nil)
 
-        #expect(try #require(superseded).checkout.revision == "aaa111")
+        #expect(try #require(superseded).checkout.revision.rawValue == "aaa1110000000000000000000000000000000000")
         #expect(try #require(superseded).checkout.pin == .branch("main"))
     }
 
@@ -204,7 +205,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
               "basedOn": { "packageRef": { "identity": "x", "kind": "localSourceControl",
                                            "location": "/fixture/checkouts/x", "name": "x" },
                            "state": { "name": "sourceControlCheckout",
-                                      "checkoutState": { "revision": "r", "branch": "main" } },
+                                      "checkoutState": { "revision": "f000000000000000000000000000000000000000", "branch": "main" } },
                            "subpath": "x", "basedOn": null } }
             """
         #expect(throws: DecodingError.self) { _ = try decode(envelope(record)) }
@@ -217,14 +218,14 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
             { "packageRef": { "identity": "a", "kind": "remoteSourceControl",
                               "location": "https://example.invalid/a.git", "name": "a" },
               "state": { "name": "sourceControlCheckout",
-                         "checkoutState": { "revision": "r1", "branch": "main" } },
+                         "checkoutState": { "revision": "f100000000000000000000000000000000000000", "branch": "main" } },
               "subpath": "a", "basedOn": null }
             """
         let local = """
             { "packageRef": { "identity": "b", "kind": "localSourceControl",
                               "location": "/fixture/checkouts/b", "name": "b" },
               "state": { "name": "sourceControlCheckout",
-                         "checkoutState": { "revision": "r2", "branch": "main" } },
+                         "checkoutState": { "revision": "f200000000000000000000000000000000000000", "branch": "main" } },
               "subpath": "b", "basedOn": null }
             """
         let resolution = try decode(envelope("\(remote), \(local)"))
