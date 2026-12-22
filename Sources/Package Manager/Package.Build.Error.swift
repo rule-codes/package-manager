@@ -4,7 +4,7 @@ public import Process
 extension Package.Build {
 
     // UNFROZEN: a list of failures, which grows as the package does.
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Equatable {
 
         case execution(arguments: [Swift.String])
 
@@ -25,3 +25,5 @@ extension Package.Build {
         )
     }
 }
+
+extension Package.Build.Error: Swift.Hashable {}

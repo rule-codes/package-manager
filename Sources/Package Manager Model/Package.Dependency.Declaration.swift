@@ -18,3 +18,5 @@ extension Package.Dependency.Declaration {
         }
     }
 }
+
+extension Package.Dependency.Declaration: Swift.Hashable {}

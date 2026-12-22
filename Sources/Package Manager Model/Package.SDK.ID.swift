@@ -1,6 +1,6 @@
 extension Package.SDK {
 
-    @frozen public struct ID: Swift::Sendable, Swift::Hashable, Swift::RawRepresentable {
+    @frozen public struct ID: Swift::Hashable, Swift::RawRepresentable {
         public let rawValue: Swift::String
 
         public init(_ rawValue: Swift::String) throws(Error) {

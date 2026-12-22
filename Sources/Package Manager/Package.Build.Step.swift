@@ -4,7 +4,7 @@ internal import Process
 
 extension Package.Build {
 
-    @frozen public struct Step: Sendable, Equatable {
+    @frozen public struct Step: Equatable {
 
         public let directory: File.Directory
 
@@ -45,8 +45,8 @@ extension Package.Build.Step {
             throw .failed(
                 arguments: arguments,
                 termination: output.status,
-                stdout: output.stdout ?? [],
-                stderr: output.stderr ?? []
+                stdout: Process.Output.written(output.stdout),
+                stderr: Process.Output.written(output.stderr)
             )
         }
     }
@@ -69,3 +69,5 @@ extension Package.Build.Step {
 
     internal var links: Swift.String? { value(after: "-filelist") ?? list(".LinkFileList") }
 }
+
+extension Package.Build.Step: Swift.Hashable {}

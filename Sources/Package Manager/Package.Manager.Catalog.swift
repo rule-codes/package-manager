@@ -18,3 +18,6 @@ extension Package.Manager {
         }
     }
 }
+
+extension Package.Manager.Catalog: Swift.Equatable {}
+extension Package.Manager.Catalog: Swift.Hashable {}

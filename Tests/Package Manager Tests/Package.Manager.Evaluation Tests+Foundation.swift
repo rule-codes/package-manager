@@ -95,10 +95,11 @@ enum Fixture {
         return FileManager.default.createFile(atPath: path, contents: Data(text.replacing(old, with: new).utf8))
     }
 
-    static func output(of path: Swift.String) -> Swift.String? {
+    static func output(of path: Swift.String, _ arguments: [Swift.String] = []) -> Swift.String? {
         let process = Foundation.Process()
         let pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
         process.standardOutput = pipe
         do {
             try process.run()

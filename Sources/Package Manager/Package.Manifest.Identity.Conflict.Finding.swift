@@ -15,3 +15,5 @@ extension Package.Manifest.Identity.Conflict {
         }
     }
 }
+
+extension Package.Manifest.Identity.Conflict.Finding: Swift.Hashable {}

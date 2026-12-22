@@ -2,7 +2,7 @@ public import Package_Manager_Model
 
 extension Package.Manifest {
 
-    @frozen public struct Clause: Swift.Sendable, Swift.Equatable {
+    @frozen public struct Clause: Swift.Equatable {
 
         public let text: Swift.String
 
@@ -78,7 +78,7 @@ extension Package.Manifest.Clause {
     }
 
     public static func identity(ofURL url: Package.Manifest.Dependency.Location) -> Swift.String {
-        var value = url.text[...]
+        var value = Swift.Substring(url.text)
         while value.last == "/" { value = value.dropLast() }
         if value.hasSuffix(".git") { value = value.dropLast(4) }
         let component =
@@ -146,3 +146,5 @@ extension Package.Manifest.Clause {
         return nil
     }
 }
+
+extension Package.Manifest.Clause: Swift.Hashable {}

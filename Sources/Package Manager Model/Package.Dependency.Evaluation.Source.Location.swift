@@ -3,7 +3,7 @@ public import URI
 
 extension Package.Dependency.Evaluation.Source {
 
-    @frozen public enum Location: Swift::Sendable, Swift::Hashable {
+    @frozen public enum Location: Swift::Hashable {
 
         case remote(URI)
 

@@ -9,3 +9,5 @@ extension Package.Build {
         case refused(Refusal)
     }
 }
+
+extension Package.Build.Replay: Swift.Hashable {}

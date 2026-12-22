@@ -81,7 +81,7 @@
         internal static func _parseSemantic(
             _ string: Swift::String
         ) throws(DecodingError) -> Version.Semantic {
-            var input = [Byte](utf8: string)[...]
+            var input = ArraySlice([Byte](utf8: string))
             let semantic: Version.Semantic
             do throws(Version.Semantic.Parser.Error) {
                 semantic = try Version.Semantic.parser.parse(&input)

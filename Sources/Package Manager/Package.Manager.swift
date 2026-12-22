@@ -152,7 +152,7 @@ extension Package.Manager {
         guard output.status == .exited(code: 0) else {
             throw .command(
                 termination: output.status,
-                stderr: output.stderr ?? []
+                stderr: Process.Output.written(output.stderr)
             )
         }
         guard let bytes = output.stdout else {
@@ -228,8 +228,8 @@ extension Package.Manager {
         guard output.status == .exited(code: 0) else {
             throw .build(
                 termination: output.status,
-                stdout: output.stdout ?? [],
-                stderr: output.stderr ?? []
+                stdout: Process.Output.written(output.stdout),
+                stderr: Process.Output.written(output.stderr)
             )
         }
     }
@@ -259,7 +259,7 @@ extension Package.Manager {
         }
 
         if output.expired {
-            let stderr = output.stderr ?? []
+            let stderr = Process.Output.written(output.stderr)
             throw Self.waiting(onLockIn: stderr)
                 ? .locked(directory: directory.path.string)
                 : .timedOut(directory: directory.path.string)
@@ -268,7 +268,7 @@ extension Package.Manager {
         guard output.status == .exited(code: 0) else {
             throw .command(
                 termination: output.status,
-                stderr: output.stderr ?? []
+                stderr: Process.Output.written(output.stderr)
             )
         }
     }
@@ -426,15 +426,16 @@ extension Package.Manager {
 
         if let record = json["sourceControl"].array?.first {
             let identity = try string(record["identity"], key: "sourceControl.identity")
-            let remotes = record["location"]["remote"].array ?? []
             let value: Swift.String =
-                if let remote = remotes.first {
+                if let remote = record["location"]["remote"].array?.first {
                     try string(
                         remote["urlString"],
                         key: "sourceControl.location.remote.urlString"
                     )
+                } else if let local = record["location"]["local"].array?.first {
+                    try string(local, key: "sourceControl.location.local")
                 } else {
-                    ""
+                    throw .missingKey("sourceControl.location")
                 }
             let uri: URI
             do throws(IETF.RFC.`3986`.Error) {
@@ -504,7 +505,7 @@ extension Package.Manager {
     }
 
     private func tools(_ value: Swift.String) throws(JSON.Error) -> Version.Tools {
-        var input = [Byte](utf8: value)[...]
+        var input = ArraySlice([Byte](utf8: value))
         let parsed: Version.Tools?
         do throws(Version.Tools.Parser.Error) {
             parsed = try Version.Tools.parser.parse(&input)
@@ -518,7 +519,7 @@ extension Package.Manager {
     }
 
     private func semantic(_ value: Swift.String) throws(JSON.Error) -> Version.Semantic {
-        var input = [Byte](utf8: value)[...]
+        var input = ArraySlice([Byte](utf8: value))
         let parsed: Version.Semantic?
         do throws(Version.Semantic.Parser.Error) {
             parsed = try Version.Semantic.parser.parse(&input)
@@ -605,7 +606,7 @@ extension Package.Manager {
         guard output.status == .exited(code: 0) else {
             throw .command(
                 termination: output.status,
-                stderr: output.stderr ?? []
+                stderr: Process.Output.written(output.stderr)
             )
         }
         guard let stdout = output.stdout, !stdout.isEmpty else {
@@ -614,3 +615,6 @@ extension Package.Manager {
         return stdout.map(Byte.init(bitPattern:))
     }
 }
+
+extension Package.Manager: Swift.Equatable {}
+extension Package.Manager: Swift.Hashable {}

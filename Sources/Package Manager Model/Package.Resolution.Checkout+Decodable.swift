@@ -20,7 +20,7 @@
                 self.init(revision: revision, pin: .branch(branch))
 
             case (.none, .some(let version)):
-                var input = [Byte](utf8: version)[...]
+                var input = ArraySlice([Byte](utf8: version))
                 let parsed: Version.Semantic?
                 do throws(Version.Semantic.Parser.Error) {
                     parsed = try Version.Semantic.parser.parse(&input)

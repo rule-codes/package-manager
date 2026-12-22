@@ -4,7 +4,7 @@ public import Path
 
 extension Package.Manifest.Clause {
 
-    @frozen public struct Declared: Swift.Sendable, Swift.Equatable {
+    @frozen public struct Declared: Swift.Equatable {
 
         public let text: Swift.String
 
@@ -53,3 +53,5 @@ extension Package.Manifest.Clause.Declared {
         return Swift.String(decoding: bytes[open..<close], as: Swift.UTF8.self)
     }
 }
+
+extension Package.Manifest.Clause.Declared: Swift.Hashable {}

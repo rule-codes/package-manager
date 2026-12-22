@@ -3,7 +3,7 @@ public import Package_Manager_Model
 
 extension Package.Build {
 
-    @frozen public struct Retention: Swift.Sendable {
+    @frozen public struct Retention {
         public var idle: Swift.Duration
 
         public init(idle: Swift.Duration) {
@@ -28,3 +28,6 @@ extension Package.Build.Retention {
         return .remove
     }
 }
+
+extension Package.Build.Retention: Swift.Equatable {}
+extension Package.Build.Retention: Swift.Hashable {}

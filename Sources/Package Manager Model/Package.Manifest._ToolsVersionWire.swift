@@ -5,10 +5,6 @@ extension Package.Manifest {
 
     internal struct _ToolsVersionWire {
         let _version: Version.Tools
-
-        init(_version: Version.Tools) {
-            self._version = _version
-        }
     }
 }
 
@@ -21,7 +17,7 @@ extension Package.Manifest._ToolsVersionWire: Codable {
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let string = try container.decode(Swift::String.self, forKey: ._version)
-        var input = [Byte](utf8: string)[...]
+        var input = ArraySlice([Byte](utf8: string))
         let parsed: Version.Tools?
         do throws(Version.Tools.Parser.Error) {
             parsed = try Version.Tools.parser.parse(&input)

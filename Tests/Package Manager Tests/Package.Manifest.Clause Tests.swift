@@ -143,3 +143,29 @@ extension `Package.Manifest.Clause Tests`.Test.`Edge Case` {
         #expect(path?.declared.url == nil)
     }
 }
+
+extension `Package.Manager Tests` {
+
+    @Suite
+    struct `Identity Test` {
+
+        @Test(arguments: [
+            ("https://example.com/Alpha.git/", "alpha"),
+            ("Beta", "beta"),
+            ("/", ""),
+        ])
+        func `the identity of a location is its last part, without git`(location: Swift.String, identity: Swift.String) throws {
+            let location = try #require(Package.Manifest.Dependency.Location(location))
+            #expect(Package.Manifest.Clause.identity(ofURL: location) == identity)
+        }
+
+        @Test
+        func `a pin whose kind is not known names its package`() {
+            #expect(throws: Package.Resolved.Error.pin(identity: "alpha")) {
+                _ = try Package.Resolved(
+                    parsing: #"{"version":3,"pins":[{"identity":"alpha","location":"x","kind":"unknown","state":{}}]}"#
+                )
+            }
+        }
+    }
+}

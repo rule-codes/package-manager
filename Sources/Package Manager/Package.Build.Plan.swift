@@ -113,9 +113,11 @@ extension Package.Build.Plan {
     internal func merge(of compile: Package.Build.Step) -> Package.Build.Step? {
         guard let map = compile.value(after: "-output-file-map") else { return nil }
         let directory = Self.path(of: map)?.parent
-        return links.values
-            .filter { step in step.links.map { Self.path(of: $0)?.parent == directory } ?? false }
-            .min { ($0.output ?? "") < ($1.output ?? "") }
+        return
+            links
+            .filter { _, step in step.links.map { Self.path(of: $0)?.parent == directory } ?? false }
+            .min { $0.key < $1.key }?
+            .value
     }
 
     internal static func path(of argument: Swift.String) -> File.Path? {
@@ -147,7 +149,7 @@ extension Package.Build.Plan {
     }
 
     internal static func unescaped(_ line: Swift.Substring) -> Swift.String {
-        var characters = line[...]
+        var characters = line
         if characters.count >= 2, let quote = characters.first, quote == "\"" || quote == "'",
             characters.last == quote
         {
@@ -325,3 +327,5 @@ extension Package.Build.Plan {
         Swift.String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self)
     }
 }
+
+extension Package.Build.Plan: Swift.Hashable {}

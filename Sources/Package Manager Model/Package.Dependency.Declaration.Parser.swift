@@ -2,7 +2,7 @@ public import Byte
 
 extension Package.Dependency.Declaration {
 
-    @frozen public struct Parser: Sendable {
+    @frozen public struct Parser {
         public init() {}
     }
 }
@@ -374,3 +374,6 @@ extension Package.Dependency.Declaration.Parser {
         0x2C,
     ]
 }
+
+extension Package.Dependency.Declaration.Parser: Swift.Equatable {}
+extension Package.Dependency.Declaration.Parser: Swift.Hashable {}

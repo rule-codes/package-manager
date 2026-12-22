@@ -4,7 +4,7 @@ import Path
 
 extension Package.Manager {
 
-    @frozen public struct Materialized: Swift.Sendable {
+    @frozen public struct Materialized {
     }
 }
 
@@ -41,3 +41,6 @@ extension Package.Manager {
         }
     }
 }
+
+extension Package.Manager.Materialized: Swift.Equatable {}
+extension Package.Manager.Materialized: Swift.Hashable {}

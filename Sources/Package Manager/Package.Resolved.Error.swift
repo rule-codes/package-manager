@@ -8,7 +8,7 @@ extension Package.Resolved {
     public static let supportedVersions: ClosedRange<Swift::Int> = 2...3
 
     // UNFROZEN: a list of failures, which grows as SwiftPM's file does.
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case syntax
 
@@ -61,7 +61,7 @@ extension Package.Resolved {
         if state["branch"].isString {
             origin = .branch(Swift::String(state["branch"]))
         } else if state["version"].isString {
-            var input = [Byte](utf8: Swift::String(state["version"]))[...]
+            var input = ArraySlice([Byte](utf8: Swift::String(state["version"])))
             let parsed: Version.Semantic?
             do throws(Version.Semantic.Parser.Error) {
                 parsed = try Version.Semantic.parser.parse(&input)
@@ -79,3 +79,5 @@ extension Package.Resolved {
         )
     }
 }
+
+extension Package.Resolved.Error: Swift.Hashable {}

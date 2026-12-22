@@ -1,6 +1,6 @@
 extension Package.Dependency.Declaration.Parser {
     // UNFROZEN: a list of failures, which grows as the package does.
-    public enum Error: Swift::Error, Equatable, Sendable {
+    public enum Error: Swift::Error, Equatable {
         case invalidUTF8
         case unterminatedBlockComment(line: Swift::Int)
         case unterminatedString(line: Swift::Int)
@@ -21,3 +21,5 @@ extension Package.Dependency.Declaration.Parser.Error: CustomStringConvertible {
         }
     }
 }
+
+extension Package.Dependency.Declaration.Parser.Error: Swift.Hashable {}

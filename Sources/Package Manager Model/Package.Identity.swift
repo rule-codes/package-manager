@@ -1,6 +1,6 @@
 extension Package {
 
-    @frozen public struct Identity: Swift::Sendable, Swift::Hashable {
+    @frozen public struct Identity: Swift::Hashable {
 
         public let scope: Swift::String
 

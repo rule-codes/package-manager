@@ -22,3 +22,5 @@ extension Package.Manifest.Redirection {
         }
     }
 }
+
+extension Package.Manifest.Redirection.Rewrite: Swift.Hashable {}
