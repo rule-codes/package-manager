@@ -1,35 +1,106 @@
 # package-manager
 
-Use this package when a tool needs to ask SwiftPM about a package on disk, or to rewrite the dependency clauses in a `Package.swift`. Start from `Package.Manager` to evaluate a manifest, read the resolved workspace state, find where a dependency's sources were checked out, put a dependency in edit mode, or build a product. After a build, `Package.Build.Plan` holds the commands that build ran, and `Package.Build.Plan.replay(changed:product:timeout:)` rebuilds a change to a target's source files by running those commands for that target and the product's link, without SwiftPM; when it refuses, run the ordinary build. Use `Package.Manifest.Redirection` to point a URL dependency at a local path and back, and `Package.Manifest.Identity.Conflict` to find one package identity declared at two locations. The value types these return are in the light product `Package Manager Model`, which this package re-exports. Take that product alone when you need SwiftPM's own data as values without running SwiftPM: a manifest as `swift package dump-package` prints it, the managed dependencies in SwiftPM's workspace state, or the dependency declarations written in a `Package.swift`, read as text. Start from `Package.Manifest.Evaluation` to decode dump-package output faithfully, including traits, trait conditions and local source-control locations. Use `Package.Manifest` only when you also need to encode a manifest. Use `Package.Resolution` for workspace state, `Package.Dependency.Declaration.Parser` for declarations in manifest text, and `Package.Manifest.recognizes(_:)` to tell a manifest from another file named `Package.swift`. For a dependency graph across many packages in a workspace, use package-graph.
+Use this package when a tool needs to ask SwiftPM about a package on disk, or to rewrite the dependency clauses in a Package.swift.
 
-## Laws
+Class: composition.
 
-- `Package.Manager` runs SwiftPM as a subprocess on every call, with nothing cached. With the default `Package.Manager.launcher`, `swift` is found through `/usr/bin/env`, or `cmd.exe` on Windows. Any other `executable` is run directly as the `swift` binary.
-- Each subprocess has a timeout, 120 seconds by default. A subprocess that ends by a signal is reported as timed out, whatever sent the signal. For `Package.Manager.edit(_:path:at:timeout:)` and `Package.Manager.unedit(_:at:force:timeout:)` it is reported as locked instead when SwiftPM's stderr says another instance holds the build directory. Any other unsuccessful exit keeps SwiftPM's stderr.
-- With `scratch` set, SwiftPM keeps its state there and leaves the package's `.build` alone. `Package.Manager.resolution(at:scratch:)` only reads `workspace-state.json` from that directory, or from `.build`, and never runs SwiftPM.
-- `Package.Manager.manifest(at:timeout:scratch:)` keeps only the name, tools version and dependencies, with no products on the dependencies. A source-control dependency takes its first remote URL. Use `Package.Manager.evaluation(at:timeout:scratch:)` for the full manifest.
-- `Package.Manager.catalog(at:timeout:scratch:)` reads `Package.swift` before and after evaluating it and fails if the bytes changed. It records SHA-256 hex digests of those bytes and of the output of `swift --version`. Version-specific manifests such as `Package@swift-6.3.swift` are not part of the digest.
-- `Package.Manager.Materialized.source(of:at:scratch:)` gives a managed checkout's path under `checkouts` in the scratch or `.build` directory, never its declared location. A file-system or edited dependency gives its recorded path.
-- `Package.Manifest.Clause.all(in:)` finds each `.package` followed by optional whitespace and a balanced argument list. Parentheses inside string literals don't count. Unbalanced parentheses end the search without an error. Comments are not skipped. `Package.Manifest.Dependency.SourceControl.all(in:document:)` blanks comments first, and so does `Package.Manifest.Source.code(in:)`, which keeps every byte offset and line break.
-- A package's identity is the last path component of its URL, with trailing slashes and `.git` removed, lowercased.
-- `Package.Manifest.Redirection.redirect(_:dependency:to:)` finds the first clause whose URL has the same identity, not the same text, and replaces it with a path clause whose backslashes and quotes are escaped. `Package.Manifest.Redirection.restore(_:planned:declared:)` needs that exact path clause in the source. A redirect followed by a restore gives back the original bytes.
-- `Package.Manifest.Identity.Conflict` compares locations after trimming, lowercasing, dropping the scheme, turning `git@host:path` into `host/path`, and removing trailing slashes and `.git`. An identity with more than one location is a finding. It is fatal when manifests declare two or more of the locations, and a stale pin otherwise. Findings are sorted by identity, and their entries by location and then document.
-- `Package.Manifest.Identity.Conflict.entries(inResolved:document:)` returns no entries when the text isn't valid JSON, without an error.
-- `Package.Manifest.Identity.Conflict.isRootManifest(_:)` accepts `Package.swift` and `Package@swift-` followed by digits and dots and `.swift`.
-- `Package.Manager.build(product:at:scratch:timeout:configuration:)` runs `swift build -c <configuration> --product <product>`, with a 30-minute timeout by default. A failing build keeps both of SwiftPM's streams, because compiler diagnostics come on stdout.
-- `Package.Build.Plan(product:at:scratch:configuration:)` reads the task stores Swift Build, SwiftPM's default build system, leaves under `out/Intermediates.noindex/XCBuildData` in the scratch directory, which defaults to `.build`. Each build request has its own store. The plan comes from the store the build used last among those holding a link step whose output is `Products/<Configuration>/<product>`: Swift Build appends a store's signature to `prior-build-descriptions.txt` each time it builds from it and does not write the store again, so the last line naming a store decides, and the stores' modification times only order those the file does not name. The choice matters because two requests' compile commands may differ in an argument the compiler writes into the module file, such as whether diagnostics are coloured, and a replay with the other store's command would then always refuse as `interface`. The store's format is Swift Build's own, not a published one: a store this package cannot read gives no plan.
-- A plan holds compile steps by module name, link steps by output path, and signing steps by the path they sign. A compile step runs in the directory its `-working-directory` names, and every other step in the package directory.
-- `Package.Build.Plan.replay(changed:product:timeout:)` never runs SwiftPM. It refuses as `unlisted` when a changed path is in no compile step's source file list, so a new file, the manifest or a resource needs the ordinary build. A changed path matches a listed one as the list writes it, after its quotes and escapes are removed, or else with symbolic links resolved on both sides, so `/var` and `/private/var` name the same file. Swift Build writes a source list's paths with backslash escapes on macOS and Linux and in double quotes, unescaped, on Windows, where a backslash separates components; the list is read the same way. It refuses as `unlinked` when no link step makes the product, before it compiles anything.
-- For each module a changed path belongs to, the replay compiles the module and compares the bytes of its `-emit-module-path` file before and after. Other targets read a target only through that file, so identical bytes mean nothing downstream is stale; any difference refuses as `interface`. A compile that exits unsuccessfully is a `compile` error with the module and both of the compiler's streams, since the ordinary build would fail the same way. Then it runs the module's merge, the link step whose file list lies beside the module's output file map, then the product's link and its signing, if the store has one.
-- A refusal after a compile has run leaves newer objects than the last build, and the ordinary build rebuilds them from the changed sources.
-- A replay is verified end to end on macOS only, where Swift Build signs the product in a step of its own. On Linux and Windows the plan is read and its refusals tested, but no product has been rebuilt by a replay there.
-- Dump-package keys that are not modelled are ignored on decode. Unknown platform names, target types or library link kinds, and a tools version or semantic version with trailing text, fail the decode.
-- Decoding fills a dependency's products from the targets' `.product(name:package:)` edges whose package matches the dependency's name (for `Package.Manifest`) or identity (for `Package.Manifest.Evaluation`). The order is the order of first appearance across targets, without duplicates. A dependency that no target references keeps an empty list. Encoding never writes a dependency's products, so after a round trip they are exactly what the target edges give.
-- `Package.Manifest.Evaluation` is strict. A dependency record needs exactly one of `fileSystem`, `sourceControl` and `registry`, holding exactly one record with a non-empty identity. A source-control location needs exactly one `remote` or `local` entry: a non-empty, valid URI or a non-empty path. A local location stays a path, and no URI is invented for it. `Package.Manifest` is lenient: it takes the first record of each array and cannot decode a local source-control location.
-- A registry identity is split at its first `.` into scope and name, and an identity with no `.` fails. A registry dependency's evaluated identity is `scope.name`. When `Package.Manifest` encodes a registry dependency, it writes that identity in place of the dependency's name, so a different name does not survive a round trip.
-- On the dump-package wire, every version requirement except exact, branch and revision is a range with an inclusive lower bound and an exclusive upper bound. `from` and `upToNextMajor` encode as `[v, (major+1).0.0)` and `upToNextMinor` as `[v, major.(minor+1).0)`, and all of them decode as `Package.Requirement.range`. A bound's inclusivity is not written. `Package.Requirement`'s own coding keeps every case and both inclusivity flags, and it refuses to encode an unbounded bound.
-- A target dependency's condition is kept in `Package.Manifest.Target.conditions` only when dump-package gives one. A product dependency's module aliases are read and discarded, and they encode as `null`. A `Package.SupportedPlatform` drops its options and encodes them as an empty list.
-- `Package.Resolution` decodes only schema version `Package.Resolution.supportedVersion`, and refuses every other version. It ignores artifacts and prebuilts. It models the dependency states `sourceControlCheckout`, `fileSystem` and `edited`, and refuses every other state and every unknown `Package.Resolution.Reference.Kind`.
-- A checkout carries exactly one of a branch and a version. A branch that looks like a version stays a branch. Only an `edited` dependency may carry `basedOn`, and what it supersedes must be a source-control checkout. `Package.Resolution.Dependency.revision` exists only for a checkout, so an edited dependency reports none, even though the checkout it supersedes has one. A reference's kind does not determine its state. `Package.Resolution.dependency(for:)` returns the first dependency with that identity.
-- `Package.Dependency.Declaration.Parser` finds every package dependency call anywhere in the text, in source order, and skips line comments, nested block comments and string contents. Within one call, `url:` takes precedence over `path:`, which takes precedence over `id:`, and only top-level labels count. The argument must be a single string literal without interpolation. Raw and multiline literals are accepted, and escapes are decoded only in non-raw literals. Any other argument, a missing argument or an unclosed call becomes `Package.Dependency.Declaration.malformed` in the result instead of a thrown error. Only invalid UTF-8, an unterminated string literal or an unterminated block comment throws. A declaration's line is the line of the call's opening parenthesis.
-- `Package.Manifest.recognizes(_:)` returns `false` for text that the parser cannot tokenize.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/package-manager", branch: "main")`
+- `.product(name: "Package Manager", package: "package-manager")`
+- `.product(name: "Package Manager Model", package: "package-manager")`
+
+## Products
+
+- `Package Manager` (library)
+- `Package Manager Model` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Package_Manager
+
+- `Package.Build` (enum)
+- `Package.Build.Configuration` (enum)
+- `Package.Build.Error` (enum)
+- `Package.Build.Plan` (struct)
+- `Package.Build.Replay` (enum)
+- `Package.Build.Replay.Refusal` (enum)
+- `Package.Build.Retention` (struct)
+- `Package.Build.Retention.Keep` (enum)
+- `Package.Build.Retention.Verdict` (enum)
+- `Package.Build.Step` (struct)
+- `Package.Manager` (struct)
+- `Package.Manager.Catalog` (struct)
+- `Package.Manager.Changes` (enum)
+- `Package.Manager.Error` (enum)
+- `Package.Manager.Materialized` (struct)
+- `Package.Manifest.Clause` (struct)
+- `Package.Manifest.Clause.Declared` (struct)
+- `Package.Manifest.Dependency` (enum)
+- `Package.Manifest.Dependency.Location` (struct)
+- `Package.Manifest.Dependency.Repository` (struct)
+- `Package.Manifest.Identity` (enum)
+- `Package.Manifest.Identity.Conflict` (enum)
+- `Package.Manifest.Identity.Conflict.Disposition` (enum)
+- `Package.Manifest.Identity.Conflict.Entry` (struct)
+- `Package.Manifest.Identity.Conflict.Error` (enum)
+- `Package.Manifest.Identity.Conflict.Finding` (struct)
+- `Package.Manifest.Identity.Conflict.Source` (enum)
+- `Package.Manifest.Redirection` (enum)
+- `Package.Manifest.Redirection.Error` (enum)
+- `Package.Manifest.Redirection.Rewrite` (struct)
+- `Package.Manifest.Source` (enum)
+- `Package.Resolved.Error` (enum)
+
+### Package_Manager_Model
+
+- `Package.Dependency` (struct)
+- `Package.Dependency.Declaration` (enum)
+- `Package.Dependency.Declaration.Parser` (struct)
+- `Package.Dependency.Declaration.Parser.Error` (enum)
+- `Package.Dependency.Evaluation` (struct)
+- `Package.Dependency.Evaluation.Identity` (typealias)
+- `Package.Dependency.Evaluation.Source` (enum)
+- `Package.Dependency.Evaluation.Source.Location` (enum)
+- `Package.Dependency.Evaluation.Trait` (struct)
+- `Package.Dependency.Source` (enum)
+- `Package.Dependency.Source.Kind` (enum)
+- `Package.Identity` (struct)
+- `Package.Manifest` (struct)
+- `Package.Manifest.Condition` (struct)
+- `Package.Manifest.Evaluation` (struct)
+- `Package.Manifest.Product` (struct)
+- `Package.Manifest.Product.Kind` (enum)
+- `Package.Manifest.Product.Linkage` (enum)
+- `Package.Manifest.Target` (struct)
+- `Package.Manifest.Target.Dependency` (enum)
+- `Package.Manifest.Target.Kind` (enum)
+- `Package.Manifest.Trait` (struct)
+- `Package.Platform` (enum)
+- `Package.Platform.Deployment` (struct)
+- `Package.Requirement` (enum)
+- `Package.Resolution` (struct)
+- `Package.Resolution.Checkout` (struct)
+- `Package.Resolution.Checkout.Pin` (enum)
+- `Package.Resolution.Dependency` (struct)
+- `Package.Resolution.Dependency.State` (enum)
+- `Package.Resolution.Dependency.Superseded` (struct)
+- `Package.Resolution.Reference` (struct)
+- `Package.Resolution.Reference.Identity` (typealias)
+- `Package.Resolution.Reference.Kind` (enum)
+- `Package.Resolved` (struct)
+- `Package.Resolved.Pin` (struct)
+- `Package.Resolved.Pin.State` (struct)
+- `Package.SDK` (enum)
+- `Package.SDK.ID` (struct)
+- `Package.SDK.ID.Error` (enum)
