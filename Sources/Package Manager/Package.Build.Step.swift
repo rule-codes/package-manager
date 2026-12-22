@@ -24,7 +24,6 @@ extension Package.Build.Step {
             throw .execution(arguments: arguments)
         }
         let output: Process.Output
-        let started = ContinuousClock.now
         do throws(Process.Error) {
             output = try Process.Spawn.run(
                 .init(
@@ -39,7 +38,7 @@ extension Package.Build.Step {
         } catch {
             throw .execution(arguments: arguments)
         }
-        if Package.Manager.expired(output.status, since: started, timeout: timeout) {
+        if output.expired {
             throw .timedOut(arguments: arguments)
         }
         guard output.status == .exited(code: 0) else {
