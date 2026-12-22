@@ -13,6 +13,10 @@ extension Package.Manifest {
 
         public let path: Path::Path?
 
+        public let exclude: [Swift::String]
+
+        public let sources: [Swift::String]?
+
         public let conditions: [Dependency: Package.Manifest.Condition]
 
         public let settings: [Package.Manifest.Condition]
@@ -22,6 +26,8 @@ extension Package.Manifest {
             kind: Kind,
             dependencies: [Dependency] = [],
             path: Path::Path? = nil,
+            exclude: [Swift::String] = [],
+            sources: [Swift::String]? = nil,
             conditions: [Dependency: Package.Manifest.Condition] = [:],
             settings: [Package.Manifest.Condition] = []
         ) {
@@ -29,6 +35,8 @@ extension Package.Manifest {
             self.kind = kind
             self.dependencies = dependencies
             self.path = path
+            self.exclude = exclude
+            self.sources = sources
             self.conditions = conditions
             self.settings = settings
         }

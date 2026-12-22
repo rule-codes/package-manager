@@ -52,6 +52,15 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
     }
 
     @Test
+    func `Manifest.Target keeps the files a manifest excludes and names`() throws {
+        let json = #"{"name":"Kit Tests","type":"test","exclude":["Apple/Only.swift"],"sources":["Portable"]}"#
+        let decoded = try JSONDecoder().decode(Package.Manifest.Target.self, from: Data(json.utf8))
+        #expect(decoded.exclude == ["Apple/Only.swift"])
+        #expect(decoded.sources == ["Portable"])
+        #expect(try JSONDecoder().decode(Package.Manifest.Target.self, from: JSONEncoder().encode(decoded)) == decoded)
+    }
+
+    @Test
     func `Manifest.Target executable round-trips through JSON`() throws {
         let target = Package.Manifest.Target(
             name: "Linter CLI",

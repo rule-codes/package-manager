@@ -7,6 +7,8 @@
             case type
             case dependencies
             case path
+            case exclude
+            case sources
             case settings
         }
 
@@ -35,12 +37,16 @@
                 conditions[wire.dependency] = wire.condition
             }
             let path = try container.decodeIfPresent(Path::Path.self, forKey: .path)
+            let exclude = try container.decodeIfPresent([Swift::String].self, forKey: .exclude) ?? []
+            let sources = try container.decodeIfPresent([Swift::String].self, forKey: .sources)
             let settings = try container.decodeIfPresent([_SettingWire].self, forKey: .settings) ?? []
             self.init(
                 name: Package.Target.Name(_unchecked: nameString),
                 kind: kind,
                 dependencies: wires.map(\.dependency),
                 path: path,
+                exclude: exclude,
+                sources: sources,
                 conditions: conditions,
                 settings: settings.compactMap(\.condition)
             )
@@ -56,6 +62,8 @@
                 forKey: .dependencies
             )
             try container.encodeIfPresent(self.path, forKey: .path)
+            if !self.exclude.isEmpty { try container.encode(self.exclude, forKey: .exclude) }
+            try container.encodeIfPresent(self.sources, forKey: .sources)
             if !self.settings.isEmpty {
                 try container.encode(self.settings.map { _SettingWire(condition: $0) }, forKey: .settings)
             }
