@@ -3,7 +3,7 @@ internal import Git
 internal import IETF_RFC_3986
 internal import JSON
 internal import JSON_Standard_Library_Integration
-internal import NIST_FIPS_180_4
+internal import NIST_FIPS_180
 public import Package_Manager_Model
 internal import Path
 internal import Process
@@ -59,8 +59,8 @@ extension Package.Manager {
             throw .manifestChanged(directory: directory.path.string)
         }
         return .init(
-            manifest: NIST.FIPS.`180-4`.SHA256.digest(before).hex,
-            toolchain: NIST.FIPS.`180-4`.SHA256.digest(toolchain).hex,
+            manifest: NIST.FIPS.`180`.SHA256.digest(before).hex,
+            toolchain: NIST.FIPS.`180`.SHA256.digest(toolchain).hex,
             evaluation: evaluation
         )
     }
@@ -320,8 +320,8 @@ extension Package.Manager {
     ) throws(Error) -> Swift.String {
         let source = try manifestSource(at: directory)
         let toolchain = try toolchain(timeout: timeout)
-        let manifest = NIST.FIPS.`180-4`.SHA256.digest(source).hex
-        let version = NIST.FIPS.`180-4`.SHA256.digest(toolchain).hex
+        let manifest = NIST.FIPS.`180`.SHA256.digest(source).hex
+        let version = NIST.FIPS.`180`.SHA256.digest(toolchain).hex
         return "\(manifest)-\(version)"
     }
 

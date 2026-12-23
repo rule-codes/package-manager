@@ -17,7 +17,7 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/rule-codes/nist-fips-180-4",
+            url: "https://github.com/rule-codes/nist-fips-180",
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
@@ -60,7 +60,7 @@ let package = Package(
         .target(
             name: "Package Manager",
             dependencies: [
-                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Git", package: "git"),
                 .product(name: "Package", package: "package"),
