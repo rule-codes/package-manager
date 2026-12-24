@@ -64,6 +64,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### Package_Manager_Model
 
+- `Package.Command` (struct)
 - `Package.Dependency` (struct)
 - `Package.Dependency.Declaration` (enum)
 - `Package.Dependency.Declaration.Parser` (struct)

@@ -129,7 +129,7 @@ extension Package.Dependency.Declaration.Parser {
         }
     }
 
-    private func argumentEnd(in tokens: [Token], from start: Swift::Int) -> Swift::Int {
+    func argumentEnd(in tokens: [Token], from start: Swift::Int) -> Swift::Int {
         var depth = 1
         var index = start
         while index < tokens.count {
@@ -166,6 +166,77 @@ extension Package.Dependency.Declaration.Parser.Argument {
 extension Array {
     fileprivate func element(at index: Index) -> Element? {
         indices.contains(index) ? self[index] : nil
+    }
+}
+
+extension Package.Dependency.Declaration.Parser {
+    func pins(in tokens: [Token]) -> [Pin] {
+        var pins = [Pin]()
+        var index = 0
+        while index + 2 < tokens.count {
+            guard
+                tokens[index].kind == .punctuation(0x2E),
+                tokens[index + 1].kind == .identifier("package"),
+                tokens[index + 2].kind == .punctuation(0x28)
+            else {
+                index += 1
+                continue
+            }
+
+            var dependency = [Token.Kind]()
+            var requirements = [(requirement: Swift::String, value: [Token.Kind])]()
+            var start = index + 3
+            while start < tokens.count {
+                let end = argumentEnd(in: tokens, from: start)
+                let argument = tokens[start..<end].map(\.kind)
+                switch label(of: argument) {
+                case "url", "path", "id": dependency = [Token.Kind](argument.dropFirst(2))
+
+                case "exact": requirements.append(("exact", [Token.Kind](argument.dropFirst(2))))
+
+                case "revision":
+                    requirements.append(("revision", [Token.Kind](argument.dropFirst(2))))
+
+                case nil:
+                    if let requirement = call(in: argument) { requirements.append(requirement) }
+
+                default: break
+                }
+                guard end < tokens.count, tokens[end].kind == .punctuation(0x2C) else { break }
+                start = end + 1
+            }
+
+            pins += requirements.map {
+                Pin(dependency: dependency, requirement: $0.requirement, value: $0.value)
+            }
+            index += 3
+        }
+        return pins
+    }
+
+    private func label(of argument: [Token.Kind]) -> Swift::String? {
+        guard
+            argument.count >= 2,
+            case .identifier(let label) = argument[0],
+            argument[1] == .punctuation(0x3A)
+        else { return nil }
+        return label
+    }
+
+    private func call(
+        in argument: [Token.Kind]
+    ) -> (requirement: Swift::String, value: [Token.Kind])? {
+        guard argument.last == .punctuation(0x29) else { return nil }
+        for index in argument.indices.dropLast(2) {
+            guard
+                argument[index] == .punctuation(0x2E),
+                case .identifier(let name) = argument[index + 1],
+                name == "exact" || name == "revision",
+                argument[index + 2] == .punctuation(0x28)
+            else { continue }
+            return (name, [Token.Kind](argument[(index + 3)...].dropLast()))
+        }
+        return nil
     }
 }
 
@@ -240,6 +311,23 @@ extension Package.Dependency.Declaration.Parser {
                 tokens.append(
                     .init(
                         kind: .identifier(
+                            Swift::String(decoding: bytes[start..<index], as: Swift::UTF8.self)
+                        ),
+                        line: line,
+                        offset: tokens.count
+                    )
+                )
+                continue
+            }
+            if Self.digit(byte) {
+                let start = index
+                index += 1
+                while index < bytes.count, Self.identifierBody(bytes[index]) {
+                    index += 1
+                }
+                tokens.append(
+                    .init(
+                        kind: .number(
                             Swift::String(decoding: bytes[start..<index], as: Swift::UTF8.self)
                         ),
                         line: line,
@@ -361,7 +449,11 @@ extension Package.Dependency.Declaration.Parser {
     }
 
     private static func identifierBody(_ byte: UInt8) -> Swift::Bool {
-        identifierHead(byte) || (0x30...0x39).contains(byte)
+        identifierHead(byte) || digit(byte)
+    }
+
+    private static func digit(_ byte: UInt8) -> Swift::Bool {
+        (0x30...0x39).contains(byte)
     }
 
     private static let punctuation: Set<UInt8> = [

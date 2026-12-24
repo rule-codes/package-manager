@@ -9,12 +9,7 @@ extension Package.Manifest.Identity {
 extension Package.Manifest.Identity.Conflict {
 
     public static func isRootManifest(_ name: Swift.String) -> Swift.Bool {
-        guard name.hasPrefix("Package"), name.hasSuffix(".swift") else { return false }
-        let middle = name.dropFirst("Package".count).dropLast(".swift".count)
-        if middle.isEmpty { return true }
-        guard middle.hasPrefix("@swift-") else { return false }
-        let version = middle.dropFirst("@swift-".count)
-        return !version.isEmpty && version.allSatisfy { $0.isNumber || $0 == "." }
+        Package.Manifest.isFileName(name)
     }
 
     public static func entries(
