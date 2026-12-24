@@ -44,8 +44,7 @@ extension Package.Dependency.Evaluation {
         ) throws(DecodingError) {
             let present =
                 [wire.fileSystem != nil, wire.sourceControl != nil, wire.registry != nil]
-                .filter { $0 }
-                .count
+                .count(where: { $0 })
             guard present == 1 else {
                 throw Package.Manifest.Evaluation._corrupt(
                     present == 0

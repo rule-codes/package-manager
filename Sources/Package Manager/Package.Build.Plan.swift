@@ -101,7 +101,7 @@ extension Package.Build.Plan {
 extension Package.Build.Plan {
 
     internal func output(of product: Package.Product.Name) -> Swift.String? {
-        links.keys
+        links.keys.lazy
             .filter { output in
                 guard let components = Self.path(of: output)?.components else { return false }
                 return components.last.map(\.string) == product.underlying
@@ -114,7 +114,7 @@ extension Package.Build.Plan {
         guard let map = compile.value(after: "-output-file-map") else { return nil }
         let directory = Self.path(of: map)?.parent
         return
-            links
+            links.lazy
             .filter { _, step in step.links.map { Self.path(of: $0)?.parent == directory } ?? false }
             .min { $0.key < $1.key }?
             .value
