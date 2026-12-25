@@ -20,6 +20,7 @@ let package = Package(
             url: "https://github.com/rule-codes/nist-fips-180",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/package", branch: "main"),
@@ -45,6 +46,7 @@ let package = Package(
                 .product(name: "Version", package: "version"),
                 .product(name: "URI", package: "uri"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

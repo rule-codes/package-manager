@@ -1,37 +1,27 @@
 public import Byte
+import Product_Macro
 
 extension Package {
 
     // UNFROZEN: a record of what SwiftPM reports, which gains fields as SwiftPM does.
+    @Memberwise
     public struct Manifest: Swift::Sendable, Swift::Hashable {
 
         public let name: Package.Name
 
         public let toolsVersion: Version.Tools
 
+        @Default([])
         public let dependencies: [Package.Dependency]
 
+        @Default([])
         public let products: [Manifest.Product]
 
+        @Default([])
         public let targets: [Manifest.Target]
 
+        @Default(nil)
         public let platforms: [Package.Platform.Deployment]?
-
-        public init(
-            name: Package.Name,
-            toolsVersion: Version.Tools,
-            dependencies: [Package.Dependency] = [],
-            products: [Manifest.Product] = [],
-            targets: [Manifest.Target] = [],
-            platforms: [Package.Platform.Deployment]? = nil
-        ) {
-            self.name = name
-            self.toolsVersion = toolsVersion
-            self.dependencies = dependencies
-            self.products = products
-            self.targets = targets
-            self.platforms = platforms
-        }
     }
 }
 
