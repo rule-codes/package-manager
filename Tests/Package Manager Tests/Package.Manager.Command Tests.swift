@@ -15,7 +15,7 @@
 
             static func manager(in root: Swift.String, _ body: Swift.String) throws -> Package.Manager {
                 let path = root + "/swift"
-                try Fixture.executable(at: path, script: "#!/bin/sh\n" + body + "\n")
+                try Fixture.link(at: path, running: body + "\n")
                 return Package.Manager(executable: path)
             }
 

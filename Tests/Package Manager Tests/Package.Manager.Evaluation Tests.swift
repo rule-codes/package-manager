@@ -200,7 +200,7 @@ extension `Package.Manager Tests` {
                     let fixture = try Self.fixture()
                     defer { Fixture.remove(fixture.root) }
                     let executable = fixture.root + "/hang"
-                    try Fixture.executable(at: executable, script: "#!/bin/sh\nsleep 5\n")
+                    try Fixture.link(at: executable, running: "sleep 5\n")
 
                     #expect(
                         throws: Package.Manager.Error.timedOut(directory: fixture.package)
@@ -218,10 +218,7 @@ extension `Package.Manager Tests` {
                     let fixture = try Self.fixture()
                     defer { Fixture.remove(fixture.root) }
                     let executable = fixture.root + "/terminate"
-                    try Fixture.executable(
-                        at: executable,
-                        script: "#!/bin/sh\nkill -TERM $$\n"
-                    )
+                    try Fixture.link(at: executable, running: "kill -TERM $$\n")
 
                     #expect(
                         throws: Package.Manager.Error.command(
@@ -323,10 +320,9 @@ extension `Package.Manager Tests` {
                     let fixture = try Self.fixture()
                     defer { Fixture.remove(fixture.root) }
                     let executable = fixture.root + "/touching"
-                    try Fixture.executable(
+                    try Fixture.link(
                         at: executable,
-                        script: """
-                            #!/bin/sh
+                        running: """
                             if [ "$1" = package ]; then echo "// changed" >> Package.swift; fi
                             exec swift "$@"
 

@@ -63,10 +63,18 @@ enum Fixture {
         FileManager.default.createFile(atPath: path, contents: Data(bytes))
     }
 
-    static func executable(at path: Swift.String, script: Swift.String) throws(Failure) {
+    static func link(
+        at path: Swift.String,
+        running commands: Swift.String,
+        file: Swift.String = #filePath
+    ) throws(Failure) {
+        let script = URL(fileURLWithPath: file)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "Fixtures/Script/script")
         do {
-            try Data(script.utf8).write(to: URL(fileURLWithPath: path))
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+            try Data(commands.utf8).write(to: URL(fileURLWithPath: path + ".sh"))
+            try FileManager.default.createSymbolicLink(atPath: path, withDestinationPath: script.path)
         } catch {
             throw Failure(underlying: error)
         }
