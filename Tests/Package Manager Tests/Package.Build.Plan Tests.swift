@@ -86,23 +86,23 @@ extension `Package.Manager Tests` {
             var store: [Byte] = []
             for command in commands {
                 if command.first == "builtin-SwiftDriver" {
-                    store += MessagePack.Value.array(command.map { .string($0) }).bytes
+                    store += try MessagePack.Value.array(command.map { .string($0) }).bytes
                 } else if command.first == "/usr/bin/codesign" {
-                    store += MessagePack.Value.array([.string("CodeSign"), .string(command.last ?? "")]).bytes
-                    store += MessagePack.Value.string("").bytes
+                    store += try MessagePack.Value.array([.string("CodeSign"), .string(command.last ?? "")]).bytes
+                    store += try MessagePack.Value.string("").bytes
                     store.append(Byte(bitPattern: UInt8(0x90 + command.count)))
                     for argument in command {
                         store += [Byte(bitPattern: 0x92), Byte(bitPattern: 0xe0), Byte(bitPattern: 0x00)]
-                        store += MessagePack.Value.binary(argument.utf8.map { Byte(bitPattern: $0) }).bytes
+                        store += try MessagePack.Value.binary(argument.utf8.map { Byte(bitPattern: $0) }).bytes
                     }
                 } else {
                     let output = command.last ?? ""
-                    store += MessagePack.Value.array([.string("Ld"), .string(output), .string("normal")]).bytes
-                    store += MessagePack.Value.string("").bytes
+                    store += try MessagePack.Value.array([.string("Ld"), .string(output), .string("normal")]).bytes
+                    store += try MessagePack.Value.string("").bytes
                     let elements: [MessagePack.Value] = command.map { argument in
                         .array([.integer(0), .binary(argument.utf8.map { Byte(bitPattern: $0) })])
                     }
-                    store += MessagePack.Value.array(elements).bytes
+                    store += try MessagePack.Value.array(elements).bytes
                 }
             }
             let data = out + "/Intermediates.noindex/XCBuildData/plan.xcbuilddata"
@@ -131,10 +131,10 @@ extension `Package.Manager Tests` {
                 var store: [Byte] = []
                 for command in commands {
                     if command.first == "builtin-SwiftDriver" {
-                        store += MessagePack.Value.array(command.map { .string($0) }).bytes
+                        store += try MessagePack.Value.array(command.map { .string($0) }).bytes
                     } else {
-                        store += MessagePack.Value.array([.string("Ld"), .string(command.last ?? ""), .string("normal")]).bytes
-                        store += MessagePack.Value.array(command.map { .array([.integer(0), .binary($0.utf8.map { Byte(bitPattern: $0) })]) }).bytes
+                        store += try MessagePack.Value.array([.string("Ld"), .string(command.last ?? ""), .string("normal")]).bytes
+                        store += try MessagePack.Value.array(command.map { .array([.integer(0), .binary($0.utf8.map { Byte(bitPattern: $0) })]) }).bytes
                     }
                 }
                 #expect(Fixture.directory(at: data + "/" + name + ".xcbuilddata"))
