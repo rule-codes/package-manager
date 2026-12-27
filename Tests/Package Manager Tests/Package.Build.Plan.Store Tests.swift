@@ -80,6 +80,22 @@
                 #expect(Package.Build.Plan(product: "tool", at: directory, scratch: "") == nil)
             }
 
+            @Test
+            func `a replay signs what it linked`() throws {
+                let fixture = try Fixture.make()
+                defer { Fixture.remove(fixture.root) }
+                let product = "/Products/Debug/tool"
+                try Fixture.link(at: fixture.root + "/codesign", running: "echo \"$@\" > \"\(fixture.root)/signed\"\n")
+                let plan = Package.Build.Plan(
+                    commands: [["/bin/sh", "-c", "exit 0", "sh", "-o", product], [fixture.root + "/codesign", "--force", product]],
+                    directory: try File.Directory(validating: fixture.root)
+                )
+
+                _ = try plan.replay(changed: [], product: "tool")
+
+                #expect(Fixture.output(of: "/bin/cat", [fixture.root + "/signed"]) == "--force \(product)\n")
+            }
+
             static func plan(in root: Swift.String, compile: Swift.String, interface: Swift.String?) throws -> Package.Build.Plan {
                 #expect(Fixture.write("/listed.swift\n", to: root + "/Value.SwiftFileList"))
                 return Package.Build.Plan(

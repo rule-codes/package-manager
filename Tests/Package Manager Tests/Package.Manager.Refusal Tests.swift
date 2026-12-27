@@ -178,11 +178,20 @@
             func `a toolchain that prints no version is refused`() throws {
                 let fixture = try Fixture.make()
                 defer { Fixture.remove(fixture.root) }
-                let manager = try Self.printing("", in: fixture.root)
+                let silent = try Self.printing("", in: fixture.root)
 
                 #expect(throws: Package.Manager.Error.toolchain) {
-                    _ = try manager.toolchain(timeout: .seconds(30))
+                    _ = try silent.toolchain(timeout: .seconds(30))
                 }
+            }
+
+            @Test
+            func `a toolchain is what it prints`() throws {
+                let fixture = try Fixture.make()
+                defer { Fixture.remove(fixture.root) }
+                let manager = try Self.printing("Swift 6.4\n", in: fixture.root)
+
+                #expect(try manager.toolchain(timeout: .seconds(30)).map(\.bitPattern) == Array("Swift 6.4\n".utf8))
             }
 
             @Test(arguments: ["not JSON", #"{"version":6,"object":{"dependencies":[]}}"#])
