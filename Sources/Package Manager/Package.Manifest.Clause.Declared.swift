@@ -37,19 +37,25 @@ extension Package.Manifest.Clause.Declared {
 extension Package.Manifest.Clause.Declared {
 
     private func quoted(after label: Swift.String) -> Swift.String? {
-        let bytes = text.utf8Span.span
-        let located = Package.Manifest.Clause.firstIndex(of: label, in: bytes, from: 0)
-        guard let labelStart = located else { return nil }
-
         let quote = Swift.UInt8(ascii: "\"" as Swift.Unicode.Scalar)
-        var index = labelStart + label.utf8.count
-        while index < bytes.count, bytes[index] != quote { index += 1 }
-        guard index < bytes.count else { return nil }
-        let open = index + 1
-        var close = open
+        let bytes = text.utf8Span.span
+        let label = label.utf8Span.span
+        var start = 0
+        while start < bytes.count {
+            var offset = 0
+            while offset < label.count, start + offset < bytes.count, bytes[start + offset] == label[offset] {
+                offset += 1
+            }
+            guard offset < label.count else { break }
+            start += 1
+        }
+        while start < bytes.count, bytes[start] != quote { start += 1 }
+        guard start < bytes.count else { return nil }
+        let open = start + 1
+        var close = start + 1
         while close < bytes.count, bytes[close] != quote { close += 1 }
         guard close < bytes.count else { return nil }
-        return Package.Manifest.Clause.text(of: open..<close, in: text)
+        return Swift.String(Swift.Substring(text.utf8.prefix(close).dropFirst(max(0, open))))
     }
 }
 

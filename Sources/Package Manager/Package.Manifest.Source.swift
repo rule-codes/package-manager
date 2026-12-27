@@ -19,20 +19,20 @@ extension Package.Manifest.Source {
         var index = 0
         var insideString = false
         var escaped = false
-        var blockDepth = 0
+        var comments = Nesting()
         while index < bytes.count {
-            if blockDepth > 0 {
+            if !comments.isEmpty {
                 if index + 1 < bytes.count, bytes[index] == slash, bytes[index + 1] == star {
                     bytes[index] = space
                     bytes[index + 1] = space
-                    blockDepth += 1
+                    comments.open()
                     index += 2
                 } else if index + 1 < bytes.count, bytes[index] == star,
                     bytes[index + 1] == slash
                 {
                     bytes[index] = space
                     bytes[index + 1] = space
-                    blockDepth -= 1
+                    comments.close()
                     index += 2
                 } else {
                     if bytes[index] != newline { bytes[index] = space }
@@ -62,7 +62,7 @@ extension Package.Manifest.Source {
             {
                 bytes[index] = space
                 bytes[index + 1] = space
-                blockDepth = 1
+                comments.open()
                 index += 2
             } else {
                 index += 1

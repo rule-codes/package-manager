@@ -206,16 +206,16 @@ extension Package.Build.Plan {
         } catch {
             return nil
         }
-        let out = root / File.Path.Component(unchecked: "out")
-        let intermediates = out / File.Path.Component(unchecked: "Intermediates.noindex")
-        let data = intermediates / File.Path.Component(unchecked: "XCBuildData")
+        let out = root / Package.Manager.Entry.out.component
+        let intermediates = out / Package.Manager.Entry.intermediates.component
+        let data = intermediates / Package.Manager.Entry.data.component
         let entries: [File.Directory.Entry]
         do throws(File.Directory.Contents.Error) {
             entries = try File.Directory.Contents.list(at: data)
         } catch {
             return nil
         }
-        let history = (data / File.Path.Component(unchecked: "prior-build-descriptions.txt")).path
+        let history = (data / Package.Manager.Entry.history.component).path
         let used = Swift.String(decoding: Self.contents(of: history) ?? [], as: UTF8.self)
             .split(whereSeparator: \.isNewline)
             .map { $0 + ".xcbuilddata" }
@@ -228,7 +228,7 @@ extension Package.Build.Plan {
             guard let name = Swift.String(entry.name), name.hasSuffix(".xcbuilddata"),
                 let path = entry.validPath
             else { return nil }
-            let store = (File.Directory(path) / File.Path.Component(unchecked: "task-store.msgpack")).path
+            let store = (File.Directory(path) / Package.Manager.Entry.store.component).path
             do throws(Kernel.File.Stats.Error) {
                 return (store, try File(store).stat.info.times.modification, latest[name] ?? -1)
             } catch {
@@ -242,7 +242,7 @@ extension Package.Build.Plan {
             else { continue }
             let plan = Package.Build.Plan(commands: commands, directory: directory)
             guard let output = plan.output(of: product),
-                Self.path(of: output)?.components.dropLast().last.map(\.string) == configuration.directory.string
+                Self.path(of: output)?.components.dropLast().last.map(\.string) == configuration.products.rawValue
             else { continue }
             self = plan
             return
@@ -275,14 +275,14 @@ extension Package.Build.Plan {
                         pending = token
                         break
                     }
-                    strings.append(text(reader.bytes[range]))
+                    strings.append(text(range, of: reader))
                 }
                 guard pending == nil, strings.count == Int(count) else { continue }
-                if strings[0] == "builtin-SwiftDriver" {
+                if strings.first == "builtin-SwiftDriver" {
                     commands.append(strings)
                     continue
                 }
-                guard strings[0] == "Ld" || strings[0] == "CodeSign" else { continue }
+                guard strings.first == "Ld" || strings.first == "CodeSign" else { continue }
                 var header = try reader.next()
                 while case .string = header {
                     header = try reader.next()
@@ -303,7 +303,7 @@ extension Package.Build.Plan {
                             continue
 
                         case .binary(let range):
-                            arguments.append(text(reader.bytes[range]))
+                            arguments.append(text(range, of: reader))
                             continue elements
 
                         default:
@@ -322,8 +322,9 @@ extension Package.Build.Plan {
         return commands
     }
 
-    private static func text(_ bytes: Swift.ArraySlice<Byte>) -> Swift.String {
-        Swift.String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self)
+    private static func text(_ range: Swift.Range<Swift.Int>, of reader: MessagePack.Reader) -> Swift.String {
+        let bytes = reader.bytes.dropFirst(max(0, range.lowerBound)).prefix(range.count)
+        return Swift.String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self)
     }
 }
 

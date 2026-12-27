@@ -41,23 +41,26 @@ extension Package.Manifest.Identity.Conflict {
     }
 
     public static func canonical(_ url: Package.Manifest.Dependency.Location) -> Swift.String {
-        var location = url.text.lowercased()
+        let slash = Swift.UInt8(ascii: "/" as Swift.Unicode.Scalar)
+        let colon = Swift.UInt8(ascii: ":" as Swift.Unicode.Scalar)
+        var location = Swift.Substring(url.text.lowercased()).utf8
 
-        if let scheme = location.firstIndex(of: ":"),
-            location[location.index(after: scheme)...].hasPrefix("//")
+        if let scheme = location.firstIndex(of: colon),
+            case let rest = location[location.index(after: scheme)...], rest.starts(with: "//".utf8)
         {
-            location = Swift.String(location[location.index(scheme, offsetBy: 3)...])
-        } else if let at = location.firstIndex(of: "@"),
-            let colon = location[location.index(after: at)...].firstIndex(of: ":")
+            location = rest.dropFirst(2)
+        } else if let at = location.firstIndex(of: Swift.UInt8(ascii: "@" as Swift.Unicode.Scalar)),
+            case let address = location[location.index(after: at)...],
+            let end = address.firstIndex(of: colon)
         {
-            let host = location[location.index(after: at)..<colon]
-            let path = location[location.index(after: colon)...]
-            location = "\(host)/\(path)"
+            let host = Swift.Substring(address[..<end])
+            let path = Swift.Substring(address[address.index(after: end)...])
+            location = Swift.Substring("\(host)/\(path)").utf8
         }
 
-        while location.last == "/" { location.removeLast() }
-        if location.hasSuffix(".git") { location.removeLast(4) }
-        return location
+        while location.last == slash { location = location.dropLast() }
+        if location.suffix(4).elementsEqual(".git".utf8) { location = location.dropLast(4) }
+        return Swift.String(Swift.Substring(location))
     }
 }
 

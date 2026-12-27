@@ -69,7 +69,7 @@ extension Package.Manager {
         at directory: File.Directory
     ) throws(Error) -> [Byte] {
         let versioned = try versionedManifests(in: directory)
-        var source = try contents(of: directory[file: File.Path.Component(unchecked: "Package.swift")], in: directory)
+        var source = try contents(of: directory[file: Entry.manifest.component], in: directory)
         for manifest in versioned {
             source.append(Byte(bitPattern: 0))
             source.append(contentsOf: [Byte](utf8: manifest.name))
@@ -105,14 +105,7 @@ extension Package.Manager {
         in directory: File.Directory
     ) throws(Error) -> [Byte] {
         do throws(Either<File.System.Read.Full.Error, Never>) {
-            return try file.read.full { bytes in
-                var source = [Byte]()
-                source.reserveCapacity(bytes.count)
-                for index in bytes.indices {
-                    source.append(bytes[index])
-                }
-                return source
-            }
+            return try Self.bytes(of: file)
         } catch {
             throw .manifestUnavailable(directory: directory.path.string)
         }
@@ -120,6 +113,27 @@ extension Package.Manager {
 }
 
 extension Package.Manager {
+
+    private func output(
+        of arguments: [Swift.String],
+        at directory: File.Directory?,
+        timeout: Swift.Duration
+    ) throws(Error) -> Process.Output {
+        do throws(Process.Error) {
+            return try Process.Spawn.run(
+                .init(
+                    executable: executable,
+                    arguments: arguments,
+                    stdout: .pipe,
+                    stderr: .pipe,
+                    directory: directory?.path,
+                    timeout: timeout
+                )
+            )
+        } catch {
+            throw .execution
+        }
+    }
 
     internal func dump(
         at directory: File.Directory,
@@ -131,21 +145,7 @@ extension Package.Manager {
             arguments.append(contentsOf: ["--scratch-path", scratch])
         }
         arguments.append("dump-package")
-        let output: Process.Output
-        do throws(Process.Error) {
-            output = try Process.Spawn.run(
-                .init(
-                    executable: executable,
-                    arguments: arguments,
-                    stdout: .pipe,
-                    stderr: .pipe,
-                    directory: directory.path,
-                    timeout: timeout
-                )
-            )
-        } catch {
-            throw .execution
-        }
+        let output = try output(of: arguments, at: directory, timeout: timeout)
 
         if output.expired {
             throw .timedOut(directory: directory.path.string)
@@ -208,21 +208,7 @@ extension Package.Manager {
         if let scratch {
             arguments.append(contentsOf: ["--scratch-path", scratch])
         }
-        let output: Process.Output
-        do throws(Process.Error) {
-            output = try Process.Spawn.run(
-                .init(
-                    executable: executable,
-                    arguments: arguments,
-                    stdout: .pipe,
-                    stderr: .pipe,
-                    directory: directory.path,
-                    timeout: timeout
-                )
-            )
-        } catch {
-            throw .execution
-        }
+        let output = try output(of: arguments, at: directory, timeout: timeout)
         if output.expired {
             throw .timedOut(directory: directory.path.string)
         }
@@ -243,21 +229,7 @@ extension Package.Manager {
         at directory: File.Directory,
         timeout: Swift.Duration
     ) throws(Error) {
-        let output: Process.Output
-        do throws(Process.Error) {
-            output = try Process.Spawn.run(
-                .init(
-                    executable: executable,
-                    arguments: launcherPrefix + arguments,
-                    stdout: .pipe,
-                    stderr: .pipe,
-                    directory: directory.path,
-                    timeout: timeout
-                )
-            )
-        } catch {
-            throw .execution
-        }
+        let output = try output(of: launcherPrefix + arguments, at: directory, timeout: timeout)
 
         if output.expired {
             let stderr = Process.Output.written(output.stderr)
@@ -291,12 +263,11 @@ extension Package.Manager {
             return try evaluation(at: directory, timeout: timeout, scratch: scratch)
         }
         let key = try cacheKey(at: directory, timeout: timeout)
-        let stored = cache[file: File.Path.Component(unchecked: "\(key).json")]
-        if let text = Self.read(stored) {
-            do throws(DecodingError) {
-                return try Self.parse(text).decode(Package.Manifest.Evaluation.self)
-            } catch {}
-        }
+        let name = "\(key).json"
+        do {
+            let stored = cache[file: try File.Path.Component(name)]
+            return try Self.parse(Self.bytes(of: stored)).decode(Package.Manifest.Evaluation.self)
+        } catch {}
         let json = try dump(at: directory, timeout: timeout, scratch: scratch)
         let evaluation: Package.Manifest.Evaluation
         do throws(DecodingError) {
@@ -306,7 +277,7 @@ extension Package.Manager {
         }
         do {
             try cache.create.recursive()
-            try stored.write.atomic(json.serialize())
+            try cache[file: File.Path.Component(name)].write.atomic(json.serialize())
         } catch {}
         return evaluation
     }
@@ -322,26 +293,17 @@ extension Package.Manager {
         return "\(manifest)-\(version)"
     }
 
-    private static func read(_ file: File) -> Swift.String? {
-        do {
-            let bytes: [Byte] = try file.read.full { bytes in
-                var copy = [Byte]()
-                copy.reserveCapacity(bytes.count)
-                for index in bytes.indices { copy.append(bytes[index]) }
-                return copy
-            }
-            return Swift.String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
-        } catch {
-            return nil
+    private static func bytes(of file: File) throws(Either<File.System.Read.Full.Error, Never>) -> [Byte] {
+        try file.read.full { span in
+            var bytes = [Byte]()
+            bytes.reserveCapacity(span.count)
+            for index in span.indices { bytes.append(span[index]) }
+            return bytes
         }
     }
 
-    private static func parse(_ text: Swift.String) throws(DecodingError) -> JSON {
-        do throws(JSON.Error) {
-            return try JSON.parse(text)
-        } catch {
-            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "unreadable cache"))
-        }
+    private static func parse(_ bytes: [Byte]) throws(JSON.Error) -> JSON {
+        try JSON.parse(Swift.String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self))
     }
 
     public func evaluation(
@@ -546,27 +508,19 @@ extension Package.Manager {
         at directory: File.Directory,
         scratch: Swift.String? = nil
     ) throws(Error) -> Package.Resolution {
-        let location = (try Package.Manager.scratch(scratch, in: directory) / File.Path.Component(unchecked: "workspace-state.json")).path
+        let location = (try Package.Manager.scratch(scratch, in: directory) / Entry.state.component).path
 
         let bytes: [Byte]
 
         do throws(Either<File.System.Read.Full.Error, Never>) {
-            bytes = try File(location).read.full { span in
-                var storage = [Byte]()
-                storage.reserveCapacity(span.count)
-
-                for index in span.indices {
-                    storage.append(span[index])
-                }
-                return storage
-            }
+            bytes = try Self.bytes(of: File(location))
         } catch {
             throw .state
         }
 
         let json: JSON
         do throws(JSON.Error) {
-            json = try JSON.parse(Swift.String(decoding: bytes, as: UTF8.self))
+            json = try Self.parse(bytes)
         } catch {
             throw .state
         }
@@ -583,20 +537,7 @@ extension Package.Manager {
     internal func toolchain(
         timeout: Swift.Duration
     ) throws(Error) -> [Byte] {
-        let output: Process.Output
-        do throws(Process.Error) {
-            output = try Process.Spawn.run(
-                .init(
-                    executable: executable,
-                    arguments: launcherPrefix + ["--version"],
-                    stdout: .pipe,
-                    stderr: .pipe,
-                    timeout: timeout
-                )
-            )
-        } catch {
-            throw .execution
-        }
+        let output = try output(of: launcherPrefix + ["--version"], at: nil, timeout: timeout)
         if output.expired {
             throw .timedOut(directory: executable)
         }

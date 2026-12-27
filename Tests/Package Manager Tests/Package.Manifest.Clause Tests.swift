@@ -187,6 +187,7 @@ extension `Package.Manager Tests` {
             ("Beta", "beta"),
             ("/", ""),
             (".git", ""),
+            ("a/.git", "a"),
             ("a//", "a"),
         ])
         func `the identity of a location is its last part, without git`(location: Swift.String, identity: Swift.String) throws {

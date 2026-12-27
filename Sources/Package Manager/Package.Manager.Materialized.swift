@@ -22,7 +22,7 @@ extension Package.Manager.Materialized {
     ) throws(Package.Manager.Error) -> File.Path {
         switch dependency.state {
         case .sourceControlCheckout:
-            let checkouts = try Package.Manager.scratch(scratch, in: directory) / File.Path.Component(unchecked: "checkouts")
+            let checkouts = try Package.Manager.scratch(scratch, in: directory) / Package.Manager.Entry.checkouts.component
             do throws(File.Path.Component.Error) {
                 return (checkouts / (try File.Path.Component(dependency.subpath))).path
             } catch {
@@ -37,7 +37,7 @@ extension Package.Manager.Materialized {
 
 extension Package.Manager {
     static func scratch(_ scratch: Swift.String?, in directory: File.Directory) throws(Package.Manager.Error) -> File.Directory {
-        guard let scratch else { return directory / File.Path.Component(unchecked: ".build") }
+        guard let scratch else { return directory / Package.Manager.Entry.scratch.component }
         do throws(File.Path.Error) {
             return File.Directory(try File.Path(scratch))
         } catch {

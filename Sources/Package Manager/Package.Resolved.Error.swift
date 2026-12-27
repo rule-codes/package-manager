@@ -37,7 +37,7 @@ extension Package.Resolved {
         for record in records {
             pins.append(try Self.pin(record))
         }
-        self.init(version: Cardinal(UInt(version)), pins: pins)
+        self.init(version: Cardinal(version.magnitude), pins: pins)
     }
 
     private static func pin(_ record: JSON) throws(Package.Resolved.Error) -> Package.Resolved.Pin {

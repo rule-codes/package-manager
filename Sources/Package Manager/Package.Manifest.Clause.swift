@@ -8,9 +8,7 @@ extension Package.Manifest {
 
         public let range: Swift.Range<Swift.Int>
 
-        internal let before: Swift.Substring
-
-        internal let after: Swift.Substring
+        internal let source: Swift.String
     }
 }
 
@@ -18,10 +16,9 @@ extension Package.Manifest.Clause {
 
     public static func all(in source: Swift.String) -> [Self] {
         var clauses: [Self] = []
-        var index = 0
-        while let clause = first(in: source, from: index) {
+        _ = first(in: source) { clause in
             clauses.append(clause)
-            index = clause.range.upperBound
+            return false
         }
         return clauses
     }
@@ -30,14 +27,9 @@ extension Package.Manifest.Clause {
         identity: Swift.String,
         in source: Swift.String
     ) -> Self? {
-        var index = 0
-        while let clause = first(in: source, from: index) {
-            if let url = clause.declared.url, Self.identity(ofURL: url) == identity {
-                return clause
-            }
-            index = clause.range.upperBound
+        first(in: source) { clause in
+            clause.declared.url.map { Self.identity(ofURL: $0) == identity } ?? false
         }
-        return nil
     }
 
     public var declared: Declared {
@@ -45,121 +37,94 @@ extension Package.Manifest.Clause {
     }
 
     public func replacing(with replacement: Swift.String) -> Swift.String {
-        before + replacement + after
+        let before = Swift.Substring(source.utf8.prefix(max(0, range.lowerBound)))
+        let after = Swift.Substring(source.utf8.dropFirst(max(0, range.upperBound)))
+        return before + replacement + after
     }
 
     public static func identity(ofURL url: Package.Manifest.Dependency.Location) -> Swift.String {
-        var value = Swift.Substring(url.text)
-        while value.last == "/" { value = value.dropLast() }
-        if value.hasSuffix(".git") { value = value.dropLast(4) }
-        let component =
-            value.split(separator: "/").last.map(Swift.String.init) ?? Swift.String(value)
-        return component.lowercased()
+        let slash = Swift.UInt8(ascii: "/" as Swift.Unicode.Scalar)
+        var value = Swift.Substring(url.text).utf8
+        while value.last == slash { value = value.dropLast() }
+        if value.suffix(4).elementsEqual(".git".utf8) { value = value.dropLast(4) }
+        while value.last == slash { value = value.dropLast() }
+        if let separator = value.lastIndex(of: slash) { value = value[value.index(after: separator)...] }
+        return Swift.Substring(value).lowercased()
     }
 }
 
 extension Package.Manifest.Clause {
 
-    internal static func first(in source: Swift.String, from: Swift.Int) -> Self? {
-        let bytes = source.utf8Span.span
-        let marker: Swift.String = ".package"
-        let length = marker.utf8.count
-        var index = from
-        while let start = firstIndex(of: marker, in: bytes, from: index) {
-            var openParen = start + length
-            while openParen < bytes.count,
-                bytes[openParen] == Swift.UInt8(ascii: " " as Swift.Unicode.Scalar)
-                    || bytes[openParen] == Swift.UInt8(ascii: "\t" as Swift.Unicode.Scalar)
-                    || bytes[openParen] == Swift.UInt8(ascii: "\n" as Swift.Unicode.Scalar)
-                    || bytes[openParen] == Swift.UInt8(ascii: "\r" as Swift.Unicode.Scalar)
-            {
-                openParen += 1
-            }
-            guard openParen < bytes.count,
-                bytes[openParen] == Swift.UInt8(ascii: "(" as Swift.Unicode.Scalar)
-            else {
-                index = start + length
-                continue
-            }
-            guard let close = closingParen(in: bytes, after: openParen + 1) else { return nil }
-            let range = start..<(close + 1)
-            let lower = source.utf8.index(source.utf8.startIndex, offsetBy: start)
-            let upper = source.utf8.index(lower, offsetBy: range.count)
-            return .init(
-                text: Swift.String(source[lower..<upper]),
-                range: range,
-                before: source[..<lower],
-                after: source[upper...]
-            )
-        }
-        return nil
-    }
-
-    internal static func text(
-        of range: Swift.Range<Swift.Int>,
-        in source: Swift.String
-    ) -> Swift.String {
-        let lower = source.utf8.index(source.utf8.startIndex, offsetBy: range.lowerBound)
-        let upper = source.utf8.index(lower, offsetBy: range.count)
-        return Swift.String(decoding: source.utf8[lower..<upper], as: Swift.UTF8.self)
-    }
-
-    private static func closingParen(in bytes: Swift.Span<Swift.UInt8>, after start: Swift.Int) -> Swift.Int? {
+    internal static func first(
+        in source: Swift.String,
+        where matches: (Self) -> Swift.Bool
+    ) -> Self? {
         let quote = Swift.UInt8(ascii: "\"" as Swift.Unicode.Scalar)
         let backslash = Swift.UInt8(ascii: "\\" as Swift.Unicode.Scalar)
         let open = Swift.UInt8(ascii: "(" as Swift.Unicode.Scalar)
         let close = Swift.UInt8(ascii: ")" as Swift.Unicode.Scalar)
+        let dot = Swift.UInt8(ascii: "." as Swift.Unicode.Scalar)
+        let marker: Swift.String = ".package"
+        let name = marker.utf8Span.span
+        let bytes = source.utf8Span.span
 
-        var depth = 1
-        var index = start
-        var insideString = false
-        var escaped = false
+        var index = 0
         while index < bytes.count {
-            let byte = bytes[index]
-            if insideString {
-                if escaped {
-                    escaped = false
-                } else if byte == backslash {
-                    escaped = true
+            guard bytes[index] == dot else {
+                index += 1
+                continue
+            }
+            let start = index
+            var matched = 0
+            while matched < name.count, index < bytes.count, bytes[index] == name[matched] {
+                matched += 1
+                index += 1
+            }
+            guard matched == name.count else { continue }
+            while index < bytes.count, isSpace(bytes[index]) { index += 1 }
+            guard index < bytes.count, bytes[index] == open else { continue }
+
+            var parentheses = Package.Manifest.Source.Nesting()
+            var insideString = false
+            var escaped = false
+            while index < bytes.count {
+                let byte = bytes[index]
+                index += 1
+                if insideString {
+                    if escaped {
+                        escaped = false
+                    } else if byte == backslash {
+                        escaped = true
+                    } else if byte == quote {
+                        insideString = false
+                    }
                 } else if byte == quote {
-                    insideString = false
-                }
-            } else {
-                switch byte {
-                case quote: insideString = true
-
-                case open: depth += 1
-
-                case close:
-                    depth -= 1
-                    if depth == 0 { return index }
-
-                default: break
+                    insideString = true
+                } else if byte == open {
+                    parentheses.open()
+                } else if byte == close {
+                    parentheses.close()
+                    if parentheses.isEmpty { break }
                 }
             }
-            index += 1
+            guard parentheses.isEmpty else { return nil }
+
+            let text = source.utf8.prefix(index).dropFirst(max(0, start))
+            let clause = Self(
+                text: Swift.String(Swift.Substring(text)),
+                range: start..<(start + text.count),
+                source: source
+            )
+            if matches(clause) { return clause }
         }
         return nil
     }
 
-    internal static func firstIndex(
-        of needle: Swift.String,
-        in haystack: Swift.Span<Swift.UInt8>,
-        from: Swift.Int
-    ) -> Swift.Int? {
-        let needle = needle.utf8Span.span
-        guard needle.count > 0, haystack.count >= needle.count else { return nil }
-        var start = from
-        let last = haystack.count - needle.count
-        while start <= last {
-            var offset = 0
-            while offset < needle.count, haystack[start + offset] == needle[offset] {
-                offset += 1
-            }
-            if offset == needle.count { return start }
-            start += 1
-        }
-        return nil
+    private static func isSpace(_ byte: Swift.UInt8) -> Swift.Bool {
+        byte == Swift.UInt8(ascii: " " as Swift.Unicode.Scalar)
+            || byte == Swift.UInt8(ascii: "\t" as Swift.Unicode.Scalar)
+            || byte == Swift.UInt8(ascii: "\n" as Swift.Unicode.Scalar)
+            || byte == Swift.UInt8(ascii: "\r" as Swift.Unicode.Scalar)
     }
 }
 

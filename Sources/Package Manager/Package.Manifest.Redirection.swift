@@ -43,12 +43,8 @@ extension Package.Manifest.Redirection {
         planned: Swift.String,
         declared: Swift.String
     ) throws(Error) -> Swift.String {
-        var index = 0
-        while let clause = Package.Manifest.Clause.first(in: source, from: index) {
-            if clause.text == planned {
-                return clause.replacing(with: declared)
-            }
-            index = clause.range.upperBound
+        if let clause = Package.Manifest.Clause.first(in: source, where: { $0.text == planned }) {
+            return clause.replacing(with: declared)
         }
         throw .composedClauseAbsent(planned: planned)
     }

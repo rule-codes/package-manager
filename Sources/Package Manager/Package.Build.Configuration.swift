@@ -1,4 +1,3 @@
-internal import File_System
 public import Package_Manager_Model
 
 extension Package.Build {
@@ -20,10 +19,10 @@ extension Package.Build.Configuration {
         }
     }
 
-    internal var directory: File.Path.Component {
+    internal var products: Package.Manager.Entry {
         switch self {
-        case .debug: File.Path.Component(unchecked: "Debug")
-        case .release: File.Path.Component(unchecked: "Release")
+        case .debug: .debug
+        case .release: .release
         }
     }
 }
