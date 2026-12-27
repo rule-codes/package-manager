@@ -156,6 +156,20 @@
             }
 
             @Test
+            func `an argument that holds a NUL is refused, not run`() throws {
+                let fixture = try Fixture.make()
+                defer { Fixture.remove(fixture.root) }
+                let directory = try File.Directory(validating: fixture.package)
+                let step = Package.Build.Step(directory: directory, arguments: ["/bin/echo", "a\0b"])
+
+                #expect(throws: Package.Build.Error.execution(arguments: step.arguments)) { try step.run() }
+                #expect(throws: Package.Manager.Error.execution) { try Package.Manager().unedit("a\0b", at: directory) }
+                #expect(throws: Package.Manager.Error.execution) {
+                    try Package.Manager(executable: "/bin/echo\0").unedit("a", at: directory)
+                }
+            }
+
+            @Test
             func `a command past its time is told with its directory`() throws {
                 let fixture = try Fixture.make()
                 defer { Fixture.remove(fixture.root) }

@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/Package Manager/Package.Manager.Entry.swift component call",
+    "digest": "ba9c0a39b2d03e5d-18511337ad8e81d6",
+    "claim": "safe",
+    "reason": "File.Path.Component(unchecked:) stops only for a text that is no path, one that is empty or holds a NUL. The text is the raw value of a case of Package.Manager.Entry, and each case of that enum has a constant raw value that is not empty and holds no NUL: Package.swift, .build, checkouts, workspace-state.json, out, Intermediates.noindex, XCBuildData, prior-build-descriptions.txt, Debug, Release and task-store.msgpack.",
+    "writer": 10083
+  }
+]
