@@ -7,16 +7,13 @@ extension Package {
         public let operands: [Swift::String]
 
         public init?(words: [Swift::String]) {
-            guard
-                words.count >= 2,
-                words[0] == "swift" || words[0].hasSuffix("/swift"),
-                words[1] == "package"
-            else { return nil }
+            guard Package.Action(words: words) == .package else { return nil }
+            let isDriver = words[0] == "swift" || words[0].hasSuffix("/swift")
 
             var subcommand: Swift::String?
             var operands = [Swift::String]()
             var takesValue = false
-            for word in words.dropFirst(2) {
+            for word in words.dropFirst(isDriver ? 2 : 1) {
                 if takesValue {
                     takesValue = false
                 } else if word.first == "-" {

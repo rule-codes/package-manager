@@ -32,6 +32,7 @@ import Testing
         ["swift", "package", "resolve", "--revision", "abc123", "alpha"],
         ["swift", "package", "resolve", "--branch=main", "alpha"],
         ["/usr/local/bin/swift", "package", "update", "alpha"],
+        ["/usr/local/bin/swift-package", "update", "alpha"],
     ])
     func `updating or resolving a named package moves its pin`(_ words: [Swift::String]) {
         #expect(Package.Command(words: words)?.movesNamedPin == true)

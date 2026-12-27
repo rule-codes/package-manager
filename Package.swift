@@ -81,8 +81,10 @@ let package = Package(
             name: "Package Manager Tests",
             dependencies: [
                 .product(name: "Git", package: "git"),
+                .product(name: "Package", package: "package"),
                 .target(name: "Package Manager"),
                 .target(name: "Package Manager Model"),
+                .product(name: "File System Test Support", package: "file-system"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Path", package: "path"),
                 .product(name: "MessagePack", package: "messagepack"),
