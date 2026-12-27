@@ -1,6 +1,7 @@
 import Foundation
 import Git
 import IETF_RFC_3986
+import Path
 import Testing
 import URI
 
@@ -126,7 +127,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Evaluation
             Issue.record("expected .fileSystem, got \(evaluation.source)")
             return
         }
-        #expect(path == "/fixture/checkouts/swift-css")
+        #expect(path == ("/fixture/checkouts/swift-css" as Path::Path).string)
 
         #expect(evaluation.requirement == nil)
         if case .sourceControl = evaluation.source { Issue.record("decoded as source control") }
@@ -531,7 +532,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Evaluation
 
         let css = try #require(byToken["swift-css"])
         #expect(
-            css.source == .fileSystem(identity: "swift-css", path: "/fixture/checkouts/swift-css")
+            css.source == .fileSystem(identity: "swift-css", path: ("/fixture/checkouts/swift-css" as Path::Path).string)
         )
         #expect(css.requirement == nil)
 

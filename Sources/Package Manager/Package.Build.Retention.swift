@@ -1,5 +1,6 @@
 public import File_System
 public import Package_Manager_Model
+import Path
 
 extension Package.Build {
 
@@ -19,13 +20,25 @@ extension Package.Build.Retention {
         age: Swift.Duration,
         uses: some Swift.Sequence<Swift.String>
     ) -> Verdict {
-        let root = folder.path.string
+        let root = folder.path.portable
         let inside = root.hasSuffix("/") ? root : root + "/"
-        if let use = uses.first(where: { $0 == root || $0.hasPrefix(inside) }) {
+        let holds = { (use: Swift.String) in
+            let path = Self.portable(use)
+            return path == root || path.hasPrefix(inside)
+        }
+        if let use = uses.first(where: holds) {
             return .keep(.used(by: use))
         }
         guard age >= idle else { return .keep(.recent(age)) }
         return .remove
+    }
+
+    static func portable(_ use: Swift.String) -> Swift.String {
+        do throws(Path.Error) {
+            return try Path(validating: use).portable
+        } catch {
+            return use
+        }
     }
 }
 

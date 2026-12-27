@@ -124,7 +124,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
               "subpath": "swift-css", "basedOn": null }
             """
         let dependency = try #require(try decode(envelope(record)).dependencies.first)
-        #expect(dependency.state.path?.string == "/fixture/checkouts/swift-css")
+        #expect(dependency.state.path?.portable == "/fixture/checkouts/swift-css")
         #expect(dependency.state.checkout == nil)
         #expect(dependency.revision == nil)
     }
@@ -186,7 +186,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
             Issue.record("Expected .edited, got \(dependency.state)")
             return
         }
-        #expect(path.string == "/fixture/edited/swift-parser")
+        #expect(path.portable == "/fixture/edited/swift-parser")
 
         #expect(dependency.revision == nil)
 

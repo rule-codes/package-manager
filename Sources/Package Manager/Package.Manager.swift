@@ -292,7 +292,7 @@ extension Package.Manager {
         let toolchain = try toolchain(timeout: timeout)
         let manifest = NIST.FIPS.`180`.SHA256.digest(source).hex
         let version = NIST.FIPS.`180`.SHA256.digest(toolchain).hex
-        return "\(manifest)-\(version)"
+        return NIST.FIPS.`180`.SHA256.digest([Byte](utf8: manifest + version)).hex
     }
 
     private static func bytes(of file: File) throws(Either<File.System.Read.Full.Error, Never>) -> [Byte] {

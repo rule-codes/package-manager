@@ -119,7 +119,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
             from: encoded
         )
         #expect(decoded == target)
-        #expect(decoded.path?.string == "Sources/Custom/Override")
+        #expect(decoded.path?.portable == "Sources/Custom/Override")
     }
 
     @Test

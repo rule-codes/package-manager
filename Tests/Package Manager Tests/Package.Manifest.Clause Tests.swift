@@ -36,7 +36,7 @@ extension `Package.Manifest.Clause Tests`.Test.Unit {
         #expect(clauses.count == 3)
         #expect(clauses[0].declared.url?.text == "https://github.com/foo/swift-alpha.git")
         #expect(clauses[1].declared.url?.text == "https://github.com/foo/swift-beta.git")
-        #expect(clauses[2].declared.path?.string == "../swift-gamma")
+        #expect(clauses[2].declared.path?.portable == "../swift-gamma")
     }
 
     @Test
@@ -123,7 +123,7 @@ extension `Package.Manifest.Clause Tests`.Test.`Edge Case` {
     func `a parenthesis inside a quoted path does not truncate the clause`() {
         let source = "deps: [.package(path: \"/tmp/a(b)/swift-x\")]"
         let clause = Package.Manifest.Clause.all(in: source).first
-        #expect(clause?.declared.path?.string == "/tmp/a(b)/swift-x")
+        #expect(clause?.declared.path?.portable == "/tmp/a(b)/swift-x")
         #expect(clause?.text == ".package(path: \"/tmp/a(b)/swift-x\")")
     }
 
@@ -154,7 +154,7 @@ extension `Package.Manifest.Clause Tests`.Test.`Edge Case` {
     @Test
     func `a path that is none is not declared`() {
         #expect(Package.Manifest.Clause.Declared(#"path: """#).path == nil)
-        #expect(Package.Manifest.Clause.Declared(#"path: "/x""#).path?.string == "/x")
+        #expect(Package.Manifest.Clause.Declared(#"path: "/x""#).path?.portable == "/x")
     }
 
     @Test

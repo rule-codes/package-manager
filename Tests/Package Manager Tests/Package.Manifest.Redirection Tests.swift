@@ -35,7 +35,11 @@ extension `Package.Manifest.Redirection Tests`.Test.Unit {
             dependency: Package.Manifest.Dependency.Location("https://github.com/foo/swift-alpha.git")!,
             to: try Path::Path(validating: "/checkouts/swift-alpha")
         )
-        #expect(rewrite.planned == ".package(path: \"/checkouts/swift-alpha\")")
+        #if os(Windows)
+            #expect(rewrite.planned == #".package(path: "\\checkouts\\swift-alpha")"#)
+        #else
+            #expect(rewrite.planned == ".package(path: \"/checkouts/swift-alpha\")")
+        #endif
         #expect(
             rewrite.declared
                 == ".package(url: \"https://github.com/foo/swift-alpha.git\", branch: \"main\")"
@@ -99,10 +103,12 @@ extension `Package.Manifest.Redirection Tests`.Test.`Edge Case` {
     @Test
     func `a quote in a path is escaped`() throws {
         let path = try Path::Path(validating: #"/a"b"#)
-        #expect(
-            Package.Manifest.Redirection.clause(path: path)
-                == #".package(path: "/a\"b")"#
-        )
+        #if os(Windows)
+            let written = #".package(path: "\\a\"b")"#
+        #else
+            let written = #".package(path: "/a\"b")"#
+        #endif
+        #expect(Package.Manifest.Redirection.clause(path: path) == written)
     }
 }
 
