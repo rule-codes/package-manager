@@ -11,10 +11,13 @@ extension Package {
 
         public let products: [Product.Name]
 
-        public init(source: Source, name: Package.Name, products: [Product.Name]) {
+        public let traits: [Swift::String]
+
+        public init(source: Source, name: Package.Name, products: [Product.Name], traits: [Swift::String] = []) {
             self.source = source
             self.name = name
             self.products = products
+            self.traits = traits
         }
     }
 }

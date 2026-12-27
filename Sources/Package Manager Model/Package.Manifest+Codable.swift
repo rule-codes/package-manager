@@ -182,7 +182,8 @@
                 return Package.Dependency(
                     source: dependency.source,
                     name: dependency.name,
-                    products: products
+                    products: products,
+                    traits: dependency.traits
                 )
             }
         }

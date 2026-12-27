@@ -134,3 +134,19 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
         }
     }
 }
+
+extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
+    @Test
+    func `Package.Dependency with traits round-trips through JSON`() throws {
+        let dependency = Package.Dependency(
+            source: .path("../lint"),
+            name: "lint",
+            products: ["Linter"],
+            traits: ["Runner"]
+        )
+        let encoded = try JSONEncoder().encode(dependency)
+        let decoded = try JSONDecoder().decode(Package.Dependency.self, from: encoded)
+        #expect(decoded == dependency)
+        #expect(decoded.traits == ["Runner"])
+    }
+}

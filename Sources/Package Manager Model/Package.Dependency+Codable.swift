@@ -4,6 +4,7 @@
             case source
             case name
             case products
+            case traits
         }
 
         public init(from decoder: any Decoder) throws {
@@ -11,7 +12,8 @@
             let source = try container.decode(Source.self, forKey: .source)
             let name = try container.decode(Package.Name.self, forKey: .name)
             let products = try container.decode([Package.Product.Name].self, forKey: .products)
-            self.init(source: source, name: name, products: products)
+            let traits = try container.decodeIfPresent([Swift::String].self, forKey: .traits) ?? []
+            self.init(source: source, name: name, products: products, traits: traits)
         }
 
         public func encode(to encoder: any Encoder) throws {
@@ -19,6 +21,9 @@
             try container.encode(self.source, forKey: .source)
             try container.encode(self.name, forKey: .name)
             try container.encode(self.products, forKey: .products)
+            if !self.traits.isEmpty {
+                try container.encode(self.traits, forKey: .traits)
+            }
         }
     }
 #endif
