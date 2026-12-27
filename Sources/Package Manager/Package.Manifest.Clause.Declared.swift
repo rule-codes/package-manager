@@ -50,7 +50,6 @@ extension Package.Manifest.Clause.Declared {
             start += 1
         }
         while start < bytes.count, bytes[start] != quote { start += 1 }
-        guard start < bytes.count else { return nil }
         let open = start + 1
         var close = start + 1
         while close < bytes.count, bytes[close] != quote { close += 1 }

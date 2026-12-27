@@ -73,6 +73,12 @@ extension `Package.Manager Tests` {
         }
 
         @Test
+        func `a link whose last argument is missing is no command`() throws {
+            let whole = try Self.store(Self.strings("Ld", "/tool"), .array([Self.argument("clang"), .array([.integer(0), .integer(1)])]))
+            #expect(Package.Build.Plan.commands(in: whole) == [])
+        }
+
+        @Test
         func `an array that claims more than it holds is no command`() {
             let largest = [0xdd, 0xff, 0xff, 0xff, 0xff].map { Byte(bitPattern: $0) }
             #expect(Package.Build.Plan.commands(in: largest) == [])

@@ -205,4 +205,30 @@ extension `Package.Resolved Tests`.Test.`Edge Case` {
             _ = try Package.Resolved(parsing: #"{"version":3}"#)
         }
     }
+
+    @Test(arguments: ["[]", "1", #""text""#])
+    func `JSON that is no object is refused`(text: Swift.String) {
+        #expect(throws: Package.Resolved.Error.syntax) {
+            _ = try Package.Resolved(parsing: text)
+        }
+    }
+
+    @Test
+    func `a pin without an identity is refused`() {
+        #expect(throws: Package.Resolved.Error.missing(key: "pins.identity")) {
+            _ = try Package.Resolved(parsing: #"{"version":3,"pins":[{"location":"l"}]}"#)
+        }
+    }
+
+    @Test(arguments: [
+        #""kind":"remoteSourceControl","state":{"revision":"9bbec44787745de50bc80ed8191d055ba51ed2b5"}"#,
+        #""location":"l","kind":"remoteSourceControl","state":{"revision":"main"}"#,
+        #""location":"l","kind":"remoteSourceControl","state":{"revision":"9bbec44787745de50bc80ed8191d055ba51ed2b5","version":"one"}"#,
+        #""location":"l","kind":"remoteSourceControl","state":{"revision":"9bbec44787745de50bc80ed8191d055ba51ed2b5","version":"1.0.0 and more"}"#,
+    ])
+    func `a pin whose location, revision or version does not read is refused and named`(rest: Swift.String) {
+        #expect(throws: Package.Resolved.Error.pin(identity: "a")) {
+            _ = try Package.Resolved(parsing: #"{"version":3,"pins":[{"identity":"a",\#(rest)}]}"#)
+        }
+    }
 }

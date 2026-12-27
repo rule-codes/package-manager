@@ -96,6 +96,29 @@
                 #expect(Fixture.output(of: "/bin/cat", [fixture.root + "/signed"]) == "--force \(product)\n")
             }
 
+            @Test
+            func `a replay compiles its modules in the order of their names`() throws {
+                let fixture = try Fixture.make()
+                defer { Fixture.remove(fixture.root) }
+                let interface = fixture.root + "/interface"
+                #expect(Fixture.write("same", to: interface))
+                let names = ["C", "A", "D", "B"]
+                var commands = [["/bin/sh", "-c", "exit 0", "sh", "-o", "/Products/Debug/tool"]]
+                for name in names {
+                    let list = fixture.root + "/" + name + ".SwiftFileList"
+                    #expect(Fixture.write("/" + name + ".swift\n", to: list))
+                    commands.append([
+                        "builtin-SwiftDriver", "--", "/bin/sh", "-c", "echo \(name) >> \"\(fixture.root)/ran\"", "sh",
+                        "-module-name", name, "@" + list, "-emit-module-path", interface,
+                    ])
+                }
+                let plan = Package.Build.Plan(commands: commands, directory: try File.Directory(validating: fixture.root))
+
+                _ = try plan.replay(changed: names.map { "/" + $0 + ".swift" }, product: "tool")
+
+                #expect(Fixture.output(of: "/bin/cat", [fixture.root + "/ran"]) == "A\nB\nC\nD\n")
+            }
+
             static func plan(in root: Swift.String, compile: Swift.String, interface: Swift.String?) throws -> Package.Build.Plan {
                 #expect(Fixture.write("/listed.swift\n", to: root + "/Value.SwiftFileList"))
                 return Package.Build.Plan(

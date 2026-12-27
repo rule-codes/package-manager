@@ -71,6 +71,12 @@
                 }
             }
 
+            @Test(.timeLimit(.minutes(1)))
+            func `a stream that was not read has nothing written`() {
+                #expect(Process.Output.written(nil) == [])
+                #expect(Process.Output.written([1, 2]) == [1, 2])
+            }
+
             @Test
             func `a command that waits for the build lock past its time is told as locked`() throws {
                 let fixture = try Fixture.make()
