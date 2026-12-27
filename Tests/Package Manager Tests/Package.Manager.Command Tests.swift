@@ -49,6 +49,25 @@
             }
 
             @Test
+            func `an evaluation goes to the runner it is given, with its folder and its limit`() throws {
+                let directory = try File.Directory(validating: "/work/alpha")
+                let json = #"{"name":"alpha","toolsVersion":{"_version":"6.0.0"},"dependencies":[]}"#
+
+                let evaluation = try Package.Manager().evaluation(at: directory, timeout: .seconds(5)) { configuration throws(Process.Error) in
+                    #expect(configuration.executable == Package.Manager.launcher)
+                    #expect(configuration.arguments == ["swift", "package", "dump-package"])
+                    #expect(configuration.directory == directory.path)
+                    #expect(configuration.timeout == .seconds(5))
+                    return Process.Output(status: .exited(code: 0), stdout: Array(json.utf8), stderr: [])
+                }
+
+                #expect(evaluation.name == "alpha")
+                #expect(throws: Package.Manager.Error.execution) {
+                    try Package.Manager().evaluation(at: directory) { configuration throws(Process.Error) in throw .executableNotFound(configuration.executable) }
+                }
+            }
+
+            @Test
             func `a command that fails tells its status and what it wrote`() throws {
                 let fixture = try Fixture.make()
                 defer { Fixture.remove(fixture.root) }

@@ -6,7 +6,7 @@ internal import JSON_Standard_Library_Integration
 internal import NIST_FIPS_180
 public import Package_Manager_Model
 internal import Path
-internal import Process
+public import Process
 internal import URI
 
 extension Package {
@@ -117,10 +117,11 @@ extension Package.Manager {
     private func output(
         of arguments: [Swift.String],
         at directory: File.Directory?,
-        timeout: Swift.Duration
+        timeout: Swift.Duration,
+        running: (Process.Spawn.Configuration) throws(Process.Error) -> Process.Output = Process.Spawn.run
     ) throws(Error) -> Process.Output {
         do throws(Process.Error) {
-            return try Process.Spawn.run(
+            return try running(
                 .init(
                     executable: executable,
                     arguments: arguments,
@@ -138,14 +139,15 @@ extension Package.Manager {
     internal func dump(
         at directory: File.Directory,
         timeout: Swift.Duration,
-        scratch: Swift.String?
+        scratch: Swift.String?,
+        running: (Process.Spawn.Configuration) throws(Process.Error) -> Process.Output = Process.Spawn.run
     ) throws(Error) -> JSON {
         var arguments = launcherPrefix + ["package"]
         if let scratch {
             arguments.append(contentsOf: ["--scratch-path", scratch])
         }
         arguments.append("dump-package")
-        let output = try output(of: arguments, at: directory, timeout: timeout)
+        let output = try output(of: arguments, at: directory, timeout: timeout, running: running)
 
         if output.expired {
             throw .timedOut(directory: directory.path.string)
@@ -309,9 +311,10 @@ extension Package.Manager {
     public func evaluation(
         at directory: File.Directory,
         timeout: Swift.Duration = .seconds(120),
-        scratch: Swift.String? = nil
+        scratch: Swift.String? = nil,
+        running: (Process.Spawn.Configuration) throws(Process.Error) -> Process.Output = Process.Spawn.run
     ) throws(Error) -> Package.Manifest.Evaluation {
-        let json = try dump(at: directory, timeout: timeout, scratch: scratch)
+        let json = try dump(at: directory, timeout: timeout, scratch: scratch, running: running)
         do throws(DecodingError) {
             return try json.decode(Package.Manifest.Evaluation.self)
         } catch {
