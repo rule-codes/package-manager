@@ -43,6 +43,29 @@ extension `Package.Manager Tests` {
             #expect(path.string != dependency.reference.location)
         }
 
+        @Test(arguments: ["", "/swift-paths", "../swift-paths", "swift\0paths"])
+        func `a checkout whose subpath names no single folder is refused`(subpath: Swift.String) throws {
+            let dependency = Package.Resolution.Dependency(
+                reference: Self.reference("swift-paths", kind: .remoteSourceControl, location: "https://example.com/swift-paths"),
+                state: .sourceControlCheckout(.init(revision: try Git.Object.ID("9bbec44787745de50bc80ed8191d055ba51ed2b5"), pin: .branch("main"))),
+                subpath: subpath
+            )
+            let directory = try File.Directory(validating: "/fixture/root")
+
+            #expect(throws: Package.Manager.Error.state) {
+                _ = try Package.Manager().materialized.source(of: dependency, at: directory)
+            }
+        }
+
+        @Test
+        func `a scratch directory that is no path is refused`() throws {
+            let directory = try File.Directory(validating: "/fixture/root")
+
+            #expect(throws: Package.Manager.Error.state) {
+                _ = try Package.Manager().resolution(at: directory, scratch: "")
+            }
+        }
+
         @Test
         func `an explicit scratch directory overrides the default`() throws {
             let dependency = Package.Resolution.Dependency(

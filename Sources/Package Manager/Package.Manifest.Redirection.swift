@@ -19,7 +19,7 @@ extension Package.Manifest.Redirection {
         }
         let planned = Self.clause(path: path)
         return Rewrite(
-            source: clause.replacing(with: planned, in: source),
+            source: clause.replacing(with: planned),
             declared: clause.text,
             planned: planned
         )
@@ -46,7 +46,7 @@ extension Package.Manifest.Redirection {
         var index = 0
         while let clause = Package.Manifest.Clause.first(in: source, from: index) {
             if clause.text == planned {
-                return clause.replacing(with: declared, in: source)
+                return clause.replacing(with: declared)
             }
             index = clause.range.upperBound
         }

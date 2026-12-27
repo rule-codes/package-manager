@@ -68,8 +68,9 @@ extension Package.Manager {
     internal func manifestSource(
         at directory: File.Directory
     ) throws(Error) -> [Byte] {
+        let versioned = try versionedManifests(in: directory)
         var source = try contents(of: directory[file: File.Path.Component(unchecked: "Package.swift")], in: directory)
-        for manifest in try versionedManifests(in: directory) {
+        for manifest in versioned {
             source.append(Byte(bitPattern: 0))
             source.append(contentsOf: [Byte](utf8: manifest.name))
             source.append(Byte(bitPattern: 0))
@@ -155,7 +156,7 @@ extension Package.Manager {
                 stderr: Process.Output.written(output.stderr)
             )
         }
-        guard let bytes = output.stdout else {
+        guard let bytes = output.stdout, !bytes.isEmpty else {
             throw .output
         }
 
@@ -274,11 +275,7 @@ extension Package.Manager {
     }
 
     internal static func waiting(onLockIn stderr: [UInt8]) -> Swift.Bool {
-        let needle = Array("is already running using".utf8)
-        guard stderr.count >= needle.count else { return false }
-        return (0...(stderr.count - needle.count)).contains { start in
-            needle.indices.allSatisfy { offset in stderr[start + offset] == needle[offset] }
-        }
+        stderr.contains(Array("is already running using".utf8))
     }
 }
 

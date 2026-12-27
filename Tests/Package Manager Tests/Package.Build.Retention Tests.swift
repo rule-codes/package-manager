@@ -30,6 +30,19 @@ extension `Package.Manager Tests` {
             )
         }
 
+        @Test func `the root folder holds every path, and a folder holds itself`() {
+            let root = File.Directory(File.Path("/"))
+            #expect(retention.verdict(of: root, age: .seconds(4 * 86_400), uses: ["/bin/zsh"]) == .keep(.used(by: "/bin/zsh")))
+            #expect(
+                retention.verdict(of: folder, age: .seconds(4 * 86_400), uses: ["/work/app/.build"])
+                    == .keep(.used(by: "/work/app/.build"))
+            )
+        }
+
+        @Test func `a folder exactly as old as idle goes`() {
+            #expect(retention.verdict(of: folder, age: .seconds(3 * 86_400), uses: []) == .remove)
+        }
+
         @Test func `a used path beside the folder does not keep it`() {
             #expect(
                 retention.verdict(of: folder, age: .seconds(4 * 86_400), uses: ["/work/app/.build-old/tool"])

@@ -7,6 +7,10 @@ extension Package.Manifest {
         public let text: Swift.String
 
         public let range: Swift.Range<Swift.Int>
+
+        internal let before: Swift.Substring
+
+        internal let after: Swift.Substring
     }
 }
 
@@ -40,17 +44,8 @@ extension Package.Manifest.Clause {
         Declared(text)
     }
 
-    public func replacing(
-        with replacement: Swift.String,
-        in source: Swift.String
-    ) -> Swift.String {
-        let bytes = [Swift.UInt8](source.utf8)
-        var result = [Swift.UInt8]()
-        result.reserveCapacity(bytes.count)
-        result.append(contentsOf: bytes[bytes.startIndex..<range.lowerBound])
-        result.append(contentsOf: replacement.utf8)
-        result.append(contentsOf: bytes[range.upperBound..<bytes.endIndex])
-        return Swift.String(decoding: result, as: Swift.UTF8.self)
+    public func replacing(with replacement: Swift.String) -> Swift.String {
+        before + replacement + after
     }
 
     public static func identity(ofURL url: Package.Manifest.Dependency.Location) -> Swift.String {
@@ -88,7 +83,14 @@ extension Package.Manifest.Clause {
             }
             guard let close = closingParen(in: bytes, after: openParen + 1) else { return nil }
             let range = start..<(close + 1)
-            return .init(text: text(of: range, in: source), range: range)
+            let lower = source.utf8.index(source.utf8.startIndex, offsetBy: start)
+            let upper = source.utf8.index(lower, offsetBy: range.count)
+            return .init(
+                text: Swift.String(source[lower..<upper]),
+                range: range,
+                before: source[..<lower],
+                after: source[upper...]
+            )
         }
         return nil
     }

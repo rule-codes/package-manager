@@ -73,9 +73,8 @@ extension Package.Build.Plan {
         guard let output = self.output(of: product), let link = links[output] else {
             return .refused(.unlinked(product: product.underlying))
         }
-        let ordered = modules.sorted()
-        for module in ordered {
-            guard let step = compiles[module] else { continue }
+        let ordered = compiles.filter { modules.contains($0.key) }.sorted { $0.key < $1.key }
+        for (module, step) in ordered {
             let interface = step.value(after: "-emit-module-path")
             let before = interface.flatMap(Self.contents(named:))
             do throws(Package.Build.Error) {
@@ -94,7 +93,7 @@ extension Package.Build.Plan {
         }
         try link.run(timeout: timeout)
         try signatures[output]?.run(timeout: timeout)
-        return .rebuilt(modules: ordered, product: output, duration: started.duration(to: ContinuousClock.now))
+        return .rebuilt(modules: ordered.map(\.key), product: output, duration: started.duration(to: ContinuousClock.now))
     }
 }
 

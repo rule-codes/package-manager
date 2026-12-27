@@ -63,6 +63,16 @@ enum Fixture {
         FileManager.default.createFile(atPath: path, contents: Data(bytes))
     }
 
+    static func date(_ path: Swift.String, seconds: Swift.Int) -> Bool {
+        do {
+            let date = Date(timeIntervalSince1970: TimeInterval(seconds))
+            try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: path)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     static func link(
         at path: Swift.String,
         running commands: Swift.String,

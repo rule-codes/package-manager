@@ -23,7 +23,11 @@ extension Package.Manager.Materialized {
         switch dependency.state {
         case .sourceControlCheckout:
             let checkouts = try Package.Manager.scratch(scratch, in: directory) / File.Path.Component(unchecked: "checkouts")
-            return (checkouts / File.Path.Component(unchecked: dependency.subpath)).path
+            do throws(File.Path.Component.Error) {
+                return (checkouts / (try File.Path.Component(dependency.subpath))).path
+            } catch {
+                throw .state
+            }
 
         case .fileSystem(let path), .edited(let path, _):
             return path

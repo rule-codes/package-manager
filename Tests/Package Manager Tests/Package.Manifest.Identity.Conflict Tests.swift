@@ -140,3 +140,56 @@ extension `Package.Manifest.Identity.Conflict Tests`.Test.`Edge Case` {
         #expect(entries.first?.identity == "swift-rfc-7578")
     }
 }
+
+extension `Package.Manifest.Identity.Conflict Tests`.Test.`Edge Case` {
+    @Test(arguments: [
+        ("https://GitHub.com/a/b.git/", "github.com/a/b"),
+        ("git@github.com:a/b.git", "github.com/a/b"),
+        ("github.com/a/b", "github.com/a/b"),
+        ("a@b", "a@b"),
+        ("a:b", "a:b"),
+        ("a:", "a:"),
+        ("a@", "a@"),
+        ("a@:", ""),
+        ("a://", ""),
+        ("://", ""),
+        ("//", ""),
+        (".git", ""),
+    ])
+    func `a location reads the same without its scheme, user and suffix`(url: Swift.String, canonical: Swift.String) throws {
+        let location = try #require(Package.Manifest.Dependency.Location(url))
+        #expect(Package.Manifest.Identity.Conflict.canonical(location) == canonical)
+    }
+
+    @Test
+    func `findings and their entries stand in order`() throws {
+        func entry(_ url: Swift.String, _ document: Swift.String) throws -> Package.Manifest.Identity.Conflict.Entry {
+            .init(url: try #require(Package.Manifest.Dependency.Location(url)), document: document, source: .manifest)
+        }
+        let entries = [
+            try entry("https://y.com/b", "1"), try entry("https://x.com/b", "3"), try entry("https://x.com/b", "2"),
+            try entry("https://y.com/a", "1"), try entry("https://x.com/a", "1"), try entry("https://x.com/c", "1"),
+        ]
+
+        let findings = Package.Manifest.Identity.Conflict.findings(in: entries)
+
+        #expect(findings.map(\.identity) == ["a", "b"])
+        #expect(findings.last?.entries.map(\.document) == ["2", "3", "1"])
+    }
+
+    @Test(arguments: [
+        ("a // b\nc", "a     \nc"),
+        ("a /* b */ c", "a         c"),
+        ("/* /* */ */c", "           c"),
+        ("/* a\n*/b", "    \n  b"),
+        (#""//" // a"#, #""//"     "#),
+        (#""\"//" a"#, #""\"//" a"#),
+        ("a / b * c /", "a / b * c /"),
+        ("/*", "  "),
+        ("/* *", "    "),
+        ("/* /", "    "),
+    ])
+    func `comments are blanked and everything else keeps its place`(source: Swift.String, code: Swift.String) {
+        #expect(Package.Manifest.Source.code(in: source) == code)
+    }
+}

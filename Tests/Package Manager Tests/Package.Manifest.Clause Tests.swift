@@ -108,12 +108,12 @@ extension `Package.Manifest.Clause Tests`.Test.Unit {
         let clause = Package.Manifest.Clause.url(identity: "swift-alpha", in: original)!
         let planned = ".package(path: \"/abs/Packages/swift-alpha\")"
 
-        let composed = clause.replacing(with: planned, in: original)
+        let composed = clause.replacing(with: planned)
         #expect(composed.contains(planned))
         #expect(!composed.contains("https://github.com/foo/swift-alpha.git"))
 
         let composedClause = Package.Manifest.Clause.all(in: composed).first { $0.text == planned }!
-        let restored = composedClause.replacing(with: clause.text, in: composed)
+        let restored = composedClause.replacing(with: clause.text)
         #expect(restored == original)
     }
 }
@@ -131,6 +131,39 @@ extension `Package.Manifest.Clause Tests`.Test.`Edge Case` {
     func `unbalanced parentheses stop enumeration without trapping`() {
         let source = ".package(url: \"https://example.com/x.git\""
         #expect(Package.Manifest.Clause.all(in: source).isEmpty)
+    }
+
+    @Test
+    func `a member that only begins like a package clause is passed over`() {
+        let source = "[.packages, .package, .package\t\r\n (path: \"/x\"), .package"
+        #expect(Package.Manifest.Clause.all(in: source).map(\.text) == [".package\t\r\n (path: \"/x\")"])
+        #expect(Package.Manifest.Clause.all(in: ".package").isEmpty)
+    }
+
+    @Test
+    func `an escaped quote does not close a string`() {
+        let source = #".package(name: "a\")", path: "/x"), .package(path: "/y")"#
+        #expect(Package.Manifest.Clause.all(in: source).map(\.text) == [#".package(name: "a\")", path: "/x")"#, #".package(path: "/y")"#])
+    }
+
+    @Test(arguments: [#"url:"#, #"url: "https://example.com"#, "url: name", #"url: " ""#])
+    func `a label without a whole string declares nothing`(text: Swift.String) {
+        #expect(Package.Manifest.Clause.Declared(text).url == nil)
+    }
+
+    @Test
+    func `a path that is none is not declared`() {
+        #expect(Package.Manifest.Clause.Declared(#"path: """#).path == nil)
+        #expect(Package.Manifest.Clause.Declared(#"path: "/x""#).path?.string == "/x")
+    }
+
+    @Test
+    func `a clause is replaced in the source it was read from, text outside ASCII included`() {
+        let source = #"// é 👩‍👩‍👧 .package(path: "/ü") ß"#
+        let clause = Package.Manifest.Clause.all(in: source).first
+        #expect(clause?.text == #".package(path: "/ü")"#)
+        #expect(clause.map { Array(source.utf8)[$0.range] } == clause.map { Array($0.text.utf8)[...] })
+        #expect(clause?.replacing(with: "é") == "// é 👩‍👩‍👧 é ß")
     }
 
     @Test
@@ -153,6 +186,8 @@ extension `Package.Manager Tests` {
             ("https://example.com/Alpha.git/", "alpha"),
             ("Beta", "beta"),
             ("/", ""),
+            (".git", ""),
+            ("a//", "a"),
         ])
         func `the identity of a location is its last part, without git`(location: Swift.String, identity: Swift.String) throws {
             let location = try #require(Package.Manifest.Dependency.Location(location))

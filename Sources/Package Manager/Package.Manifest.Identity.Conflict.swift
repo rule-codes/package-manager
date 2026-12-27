@@ -26,8 +26,7 @@ extension Package.Manifest.Identity.Conflict {
 
     public static func findings(in entries: [Entry]) -> [Finding] {
         let grouped = Swift.Dictionary(grouping: entries, by: \.identity)
-        return grouped.keys.sorted().compactMap { identity in
-            guard let observed = grouped[identity] else { return nil }
+        return grouped.sorted { $0.key < $1.key }.compactMap { identity, observed in
             let locations = Swift.Dictionary(grouping: observed, by: \.location)
             guard locations.count > 1 else { return nil }
             let manifestLocations = locations.values.filter { entries in
