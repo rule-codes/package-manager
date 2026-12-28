@@ -17,7 +17,7 @@ extension Package.Root {
 
     public init?(containing directory: File.Directory) {
         var folder = directory
-        while !folder[file: File.Path.Component(unchecked: "Package.swift")].stat.isFile {
+        while !folder[file: Package.Manager.Entry.manifest.component].stat.isFile {
             guard let parent = folder.parent, parent != folder else { return nil }
             folder = parent
         }
