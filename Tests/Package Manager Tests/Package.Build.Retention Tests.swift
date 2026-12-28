@@ -39,6 +39,12 @@ extension `Package.Manager Tests` {
             )
         }
 
+        @Test func `a used text that is no path keeps the folder it starts with`() {
+            let use = "/work/app/.build/tool\0"
+            #expect(retention.verdict(of: folder, age: .seconds(4 * 86_400), uses: [use]) == .keep(.used(by: use)))
+            #expect(retention.verdict(of: folder, age: .seconds(4 * 86_400), uses: [""]) == .remove)
+        }
+
         @Test func `a folder exactly as old as idle goes`() {
             #expect(retention.verdict(of: folder, age: .seconds(3 * 86_400), uses: []) == .remove)
         }

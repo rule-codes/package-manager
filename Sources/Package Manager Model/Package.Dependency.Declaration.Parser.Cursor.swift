@@ -23,9 +23,10 @@ extension Package.Dependency.Declaration.Parser.Cursor {
 
     @_lifetime(self: copy self)
     mutating func advance() {
-        guard offset < bytes.count else { return }
-        if bytes[offset] == 0x0A { line += 1 }
-        offset += 1
+        if let byte {
+            if byte == 0x0A { line += 1 }
+            offset += 1
+        }
     }
 
     @_lifetime(self: copy self)

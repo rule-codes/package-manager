@@ -31,6 +31,11 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
         let encoded = try JSONEncoder().encode(supported)
         let decoded = try JSONDecoder().decode(Package.Platform.Deployment.self, from: encoded)
         #expect(decoded == supported)
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let text = Swift::String(decoding: try encoder.encode(supported), as: Swift::UTF8.self)
+        #expect(text == #"{"options":[],"platformName":"macos","version":"26.0"}"#)
     }
 
     @Test

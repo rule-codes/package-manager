@@ -12,8 +12,8 @@
                 container.decode(Swift::String.self, forKey: .revision)
             )
 
-            let branch = try container.value(.branch) as Swift::String?
-            let version = try container.value(.version) as Swift::String?
+            let branch = try container.text(.branch)
+            let version = try container.text(.version)
 
             switch (branch, version) {
             case (.some(let branch), .none):

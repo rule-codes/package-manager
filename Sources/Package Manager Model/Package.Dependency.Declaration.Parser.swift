@@ -9,7 +9,7 @@ extension Package.Dependency.Declaration {
 
 extension Package.Dependency.Declaration.Parser {
     public func parse(_ bytes: [Byte]) throws(Error) -> [Package.Dependency.Declaration] {
-        guard let source = Swift::String(validating: bytes.map(\.underlying), as: Swift::UTF8.self) else {
+        guard let source = Swift::String(validating: bytes, as: Swift::UTF8.self) else {
             throw .invalidUTF8
         }
         var declarations = [Package.Dependency.Declaration]()

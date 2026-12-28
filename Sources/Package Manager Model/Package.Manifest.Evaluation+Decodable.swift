@@ -73,18 +73,15 @@
         }
 
         internal static func _exactlyOne<Element>(
-            _ array: [Element]?,
+            _ array: [Element],
             _ label: Swift::String
         ) throws(DecodingError) -> Element {
-            guard let array else {
-                throw _corrupt("\(label) is absent")
-            }
-            guard array.count == 1 else {
+            guard let element = array.first, array.count == 1 else {
                 throw _corrupt(
                     "\(label) must contain exactly one element, found \(array.count)"
                 )
             }
-            return array[0]
+            return element
         }
 
         internal static func _identity(

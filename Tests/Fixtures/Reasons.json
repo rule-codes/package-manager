@@ -8,7 +8,7 @@
   },
   {
     "place": "Sources/Package Manager Model/Package.Manifest.Evaluation+Decodable.swift _corrupt unseen",
-    "digest": "97ec5a6484f03144-fc34a7756466fc21",
+    "digest": "97ec5a6484f03144-717769bbc0eed4a9",
     "claim": "safe",
     "reason": "DecodingError.dataCorrupted(_:) and DecodingError.Context(codingPath:debugDescription:) make an error value and state no precondition: they take every path and every text. The call hands over the two parameters of _corrupt as they are.",
     "writer": 10135
@@ -36,7 +36,7 @@
   },
   {
     "place": "Sources/Package Manager Model/Swift.KeyedDecodingContainer.swift value unseen",
-    "digest": "8375eb1a8f85dc52-d5af083486cd841f",
+    "digest": "8375eb1a8f85dc52-80e5e20340685441",
     "claim": "safe",
     "reason": "decodeIfPresent(_:forKey:) states no precondition: it answers nil for a missing key or a null and throws a DecodingError for any other value it cannot read, so it takes every input. The call hands over a type and the parameter of value(_:), which every caller in this package gives as a constant case of its CodingKeys.",
     "writer": 10135
@@ -53,6 +53,13 @@
     "digest": "a44ada118f82d9f9-b804f607227f2db2",
     "claim": "safe",
     "reason": "nestedUnkeyedContainer(forKey:) of a decoding container states no precondition: it throws a DecodingError where the key is missing or its value is no list, so it takes every input. The call hands over the parameter of list(_:), which its one caller, dependency(from:) of _DependencyWire, sets to a constant case of its CodingKeys.",
+    "writer": 10135
+  },
+  {
+    "place": "Sources/Package Manager Model/Swift.KeyedDecodingContainer.swift text unseen",
+    "digest": "4458362ff5de5274-bc46ec895a1cd42d",
+    "claim": "safe",
+    "reason": "decodeIfPresent(_:forKey:) states no precondition: it answers nil for a missing key or a null and throws a DecodingError for a value that is no text, so it takes every input. The call hands over the type String and the parameter of text(_:), which every caller in this package gives as a constant case of its CodingKeys.",
     "writer": 10135
   }
 ]

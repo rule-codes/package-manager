@@ -189,9 +189,45 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Resolution
         #expect(path.portable == "/fixture/edited/swift-parser")
 
         #expect(dependency.revision == nil)
+        #expect(dependency.state.path == path)
+        #expect(dependency.state.checkout == nil)
+        #expect(dependency.state.superseded == superseded)
 
         #expect(try #require(superseded).checkout.revision.rawValue == "aaa1110000000000000000000000000000000000")
         #expect(try #require(superseded).checkout.pin == .branch("main"))
+    }
+
+    @Test
+    func `a checkout has a revision, and no path or superseded checkout`() throws {
+        let checkout = Package.Resolution.Checkout(
+            revision: try Git.Object.ID("f100000000000000000000000000000000000000"),
+            pin: .branch("main")
+        )
+        let state = Package.Resolution.Dependency.State.sourceControlCheckout(checkout)
+        let dependency = Package.Resolution.Dependency(
+            reference: .init(identity: .init("a"), kind: .remoteSourceControl, location: "https://example.invalid/a.git", name: "a"),
+            state: state,
+            subpath: "a"
+        )
+        #expect(dependency.revision == checkout.revision)
+        #expect(state.path == nil)
+        #expect(state.superseded == nil)
+        #expect(Package.Resolution.Dependency.State.fileSystem(path: "/a").superseded == nil)
+    }
+
+    @Test
+    func `an edit supersedes only a checkout`() throws {
+        let record = """
+            { "packageRef": { "identity": "x", "kind": "localSourceControl",
+                              "location": "/fixture/checkouts/x", "name": "x" },
+              "state": { "name": "edited", "path": "/fixture/edited/x" },
+              "subpath": "x",
+              "basedOn": { "packageRef": { "identity": "x", "kind": "fileSystem",
+                                           "location": "/fixture/checkouts/x", "name": "x" },
+                           "state": { "name": "fileSystem", "path": "/fixture/checkouts/x" },
+                           "subpath": "x", "basedOn": null } }
+            """
+        #expect(throws: DecodingError.self) { _ = try decode(envelope(record)) }
     }
 
     @Test

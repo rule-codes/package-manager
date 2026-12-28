@@ -30,7 +30,7 @@ extension Package.Manifest {
         let tokens: [Package.Dependency.Declaration.Parser.Token]
         do throws(Package.Dependency.Declaration.Parser.Error) {
             tokens = try Package.Dependency.Declaration.Parser().tokenize(
-                Swift::String(decoding: source.map(\.underlying), as: Swift::UTF8.self)
+                Swift::String(decoding: source, as: Swift::UTF8.self)
             )
         } catch {
             return false

@@ -42,63 +42,51 @@ extension Package.Dependency.Evaluation {
         internal init(
             _ wire: Package.Manifest.Evaluation._DependencyWire
         ) throws(DecodingError) {
-            let present =
-                [wire.fileSystem != nil, wire.sourceControl != nil, wire.registry != nil]
-                .count(where: { $0 })
-            guard present == 1 else {
-                throw Package.Manifest.Evaluation._corrupt(
-                    present == 0
-                        ? "Dependency record matched none of fileSystem/sourceControl/registry"
-                        : "Dependency record is ambiguous — \(present) discriminators are present"
-                )
-            }
-
-            if let records = wire.fileSystem {
+            switch (wire.fileSystem, wire.sourceControl, wire.registry) {
+            case (let records?, nil, nil):
                 let record = try Package.Manifest.Evaluation._exactlyOne(records, "fileSystem")
                 self.init(
                     source: .fileSystem(
-                        identity: try Package.Manifest.Evaluation._identity(
-                            record.identity,
-                            "fileSystem"
-                        ),
+                        identity: try Package.Manifest.Evaluation._identity(record.identity, "fileSystem"),
                         path: record.path.string
                     ),
                     traits: Package.Manifest.Evaluation._traits(record.traits)
                 )
-                return
-            }
-            if let records = wire.sourceControl {
+
+            case (nil, let records?, nil):
                 let record = try Package.Manifest.Evaluation._exactlyOne(records, "sourceControl")
                 self.init(
                     source: .sourceControl(
-                        identity: try Package.Manifest.Evaluation._identity(
-                            record.identity,
-                            "sourceControl"
-                        ),
+                        identity: try Package.Manifest.Evaluation._identity(record.identity, "sourceControl"),
                         location: try .init(record.location),
-                        requirement: try Package.Manifest.Evaluation._requirement(
-                            record.requirement,
-                            "sourceControl"
-                        )
+                        requirement: try Package.Manifest.Evaluation._requirement(record.requirement, "sourceControl")
                     ),
                     traits: Package.Manifest.Evaluation._traits(record.traits)
                 )
-                return
+
+            case (nil, nil, let records?):
+                let record = try Package.Manifest.Evaluation._exactlyOne(records, "registry")
+                guard !record.identity.isEmpty else {
+                    throw Package.Manifest.Evaluation._corrupt("registry.identity is empty")
+                }
+                self.init(
+                    source: .registry(
+                        identity: try Package.Manifest.Evaluation._registry(record.identity),
+                        requirement: try Package.Manifest.Evaluation._requirement(record.requirement, "registry")
+                    ),
+                    traits: Package.Manifest.Evaluation._traits(record.traits)
+                )
+
+            case (nil, nil, nil):
+                throw Package.Manifest.Evaluation._corrupt(
+                    "Dependency record matched none of fileSystem/sourceControl/registry"
+                )
+
+            default:
+                throw Package.Manifest.Evaluation._corrupt(
+                    "Dependency record is ambiguous — more than one of fileSystem/sourceControl/registry is present"
+                )
             }
-            let record = try Package.Manifest.Evaluation._exactlyOne(wire.registry, "registry")
-            guard !record.identity.isEmpty else {
-                throw Package.Manifest.Evaluation._corrupt("registry.identity is empty")
-            }
-            self.init(
-                source: .registry(
-                    identity: try Package.Manifest.Evaluation._registry(record.identity),
-                    requirement: try Package.Manifest.Evaluation._requirement(
-                        record.requirement,
-                        "registry"
-                    )
-                ),
-                traits: Package.Manifest.Evaluation._traits(record.traits)
-            )
         }
     }
 #endif

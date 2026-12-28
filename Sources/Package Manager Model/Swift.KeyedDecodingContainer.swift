@@ -5,6 +5,10 @@
             try decodeIfPresent(Value.self, forKey: key)
         }
 
+        internal func text(_ key: Key) throws -> Swift::String? {
+            try decodeIfPresent(Swift::String.self, forKey: key)
+        }
+
         internal func record(_ key: Key) throws -> Swift::KeyedDecodingContainer<Key> {
             try nestedContainer(keyedBy: Key.self, forKey: key)
         }
