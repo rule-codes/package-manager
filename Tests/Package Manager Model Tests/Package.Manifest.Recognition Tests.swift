@@ -23,6 +23,29 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Manifest 
         #expect(Self.recognizes("var package: Package = Package(name: \"x\")\n"))
     }
 
+    @Test(arguments: [
+        "let package = make(Package)",
+        "let package = Package",
+        "let packages = Package(name: \"x\")",
+        "package = Package(name: \"x\")",
+        "let package = one.two.three.Package(name: \"x\")",
+        "import Package",
+        "import",
+        "let",
+        "let package = Package(name: \"x)",
+    ])
+    func `text that only resembles a manifest is not one`(_ source: Swift::String) {
+        #expect(!Self.recognizes(source))
+    }
+
+    @Test(arguments: [
+        "let package = PackageDescription.Package(name: \"x\")",
+        "let one = 1\nlet package = Package(name: \"x\")",
+    ])
+    func `a qualified or later binding is recognized`(_ source: Swift::String) {
+        #expect(Self.recognizes(source))
+    }
+
     @Test func `an import inside conditional compilation is recognized`() {
         #expect(Self.recognizes("#if os(macOS)\nimport PackageDescription\n#endif\n"))
     }

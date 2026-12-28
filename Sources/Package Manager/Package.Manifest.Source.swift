@@ -19,7 +19,7 @@ extension Package.Manifest.Source {
         var index = 0
         var insideString = false
         var escaped = false
-        var comments = Nesting()
+        var comments = Package.Manifest.Nesting()
         while index < bytes.count {
             if !comments.isEmpty {
                 if index + 1 < bytes.count, bytes[index] == slash, bytes[index + 1] == star {

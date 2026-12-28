@@ -34,24 +34,12 @@
             }
 
             let products =
-                try container.decodeIfPresent(
-                    [Package.Manifest.Product].self,
-                    forKey: .products
-                ) ?? []
+                try container.value(.products) as [Package.Manifest.Product]? ?? []
             let targets =
-                try container.decodeIfPresent(
-                    [Package.Manifest.Target].self,
-                    forKey: .targets
-                ) ?? []
-            let platforms = try container.decodeIfPresent(
-                [Package.Platform.Deployment].self,
-                forKey: .platforms
-            )
+                try container.value(.targets) as [Package.Manifest.Target]? ?? []
+            let platforms = try container.value(.platforms) as [Package.Platform.Deployment]?
             let traits =
-                try container.decodeIfPresent(
-                    [Package.Manifest.Trait].self,
-                    forKey: .traits
-                ) ?? []
+                try container.value(.traits) as [Package.Manifest.Trait]? ?? []
 
             self.init(
                 name: name,
@@ -70,10 +58,18 @@
 
     extension Package.Manifest.Evaluation {
 
-        internal static func _corrupt(_ message: Swift::String) -> DecodingError {
+        internal static func _corrupt(_ message: Swift::String, at path: [any CodingKey] = []) -> DecodingError {
             DecodingError.dataCorrupted(
-                DecodingError.Context(codingPath: [], debugDescription: message)
+                DecodingError.Context(codingPath: path, debugDescription: message)
             )
+        }
+
+        internal static func _unencodable(
+            _ value: some Swift::Sendable,
+            _ message: Swift::String,
+            at path: [any CodingKey] = []
+        ) -> EncodingError {
+            EncodingError.invalidValue(value, EncodingError.Context(codingPath: path, debugDescription: message))
         }
 
         internal static func _exactlyOne<Element>(

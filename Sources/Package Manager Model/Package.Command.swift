@@ -7,8 +7,8 @@ extension Package {
         public let operands: [Swift::String]
 
         public init?(words: [Swift::String]) {
-            guard Package.Action(words: words) == .package else { return nil }
-            let isDriver = words[0] == "swift" || words[0].hasSuffix("/swift")
+            guard let invoked = words.first, Package.Action(words: words) == .package else { return nil }
+            let isDriver = invoked == "swift" || invoked.hasSuffix("/swift")
 
             var subcommand: Swift::String?
             var operands = [Swift::String]()

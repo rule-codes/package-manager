@@ -12,7 +12,7 @@
             let source = try container.decode(Source.self, forKey: .source)
             let name = try container.decode(Package.Name.self, forKey: .name)
             let products = try container.decode([Package.Product.Name].self, forKey: .products)
-            let traits = try container.decodeIfPresent([Swift::String].self, forKey: .traits) ?? []
+            let traits = try container.value(.traits) as [Swift::String]? ?? []
             self.init(source: source, name: name, products: products, traits: traits)
         }
 

@@ -88,14 +88,7 @@
                         try container.encode(false, forKey: flagKey)
 
                     case .unbounded:
-                        throw EncodingError.invalidValue(
-                            bound,
-                            EncodingError.Context(
-                                codingPath: container.codingPath,
-                                debugDescription:
-                                    "unbounded range bounds are not part of the SwiftPM wire format"
-                            )
-                        )
+                        throw Package.Manifest.Evaluation._unencodable(bound, "unbounded range bounds are not part of the SwiftPM wire format", at: container.codingPath)
                     }
                 }
 

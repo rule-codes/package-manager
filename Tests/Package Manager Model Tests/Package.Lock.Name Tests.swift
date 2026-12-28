@@ -15,6 +15,17 @@ import Testing
         #expect(name.value.hasSuffix("é_.build.lock"))
     }
 
+    @Test func `the root of the disk names no lock`() throws {
+        #expect(Package.Lock.Name(scratch: try Path::Path(validating: "/")) == nil)
+    }
+
+    @Test func `a name of exactly the limit is kept whole, and a cut never splits a character`() throws {
+        let whole = try #require(Package.Lock.Name(scratch: Path::Path(validating: "/" + Swift::String(repeating: "a", count: 249))))
+        #expect(whole.value == "_" + Swift::String(repeating: "a", count: 249) + ".lock")
+        let cut = try #require(Package.Lock.Name(scratch: Path::Path(validating: "/" + Swift::String(repeating: "é", count: 200) + "b")))
+        #expect(cut.value == Swift::String(repeating: "é", count: 124) + "b.lock")
+    }
+
     @Test func `a relative folder names no lock`() throws {
         #expect(Package.Lock.Name(scratch: try Path::Path(validating: "work/.build")) == nil)
     }

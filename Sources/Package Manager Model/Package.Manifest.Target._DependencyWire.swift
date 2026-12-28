@@ -20,38 +20,68 @@
         }
 
         init(from decoder: any Decoder) throws {
-            self.dependency = try Package.Manifest.Target.Dependency(from: decoder)
+            var (dependency, rest) = try Self.dependency(from: decoder)
+            if case .product = dependency, !rest.isAtEnd {
+                _ = try rest.decodeIfPresent(_Skipped.self)
+            }
+            self.init(
+                dependency: dependency,
+                condition: rest.isAtEnd ? nil : try rest.decodeIfPresent(Package.Manifest.Condition.self)
+            )
+        }
+
+        internal static func dependency(
+            from decoder: any Decoder
+        ) throws -> (dependency: Package.Manifest.Target.Dependency, rest: any UnkeyedDecodingContainer) {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let key: CodingKeys
-            let leading: Swift::Int
-            switch self.dependency {
-            case .product: (key, leading) = (.product, 3)
-            case .target: (key, leading) = (.target, 1)
-            case .byName: (key, leading) = (.byName, 1)
+            if container.contains(.product) {
+                key = .product
+            } else if container.contains(.target) {
+                key = .target
+            } else if container.contains(.byName) {
+                key = .byName
+            } else {
+                throw Package.Manifest.Evaluation._corrupt(
+                    "Target dependency matched none of product/target/byName",
+                    at: container.codingPath
+                )
             }
-            var arm = try container.nestedUnkeyedContainer(forKey: key)
-            for _ in 0..<leading where !arm.isAtEnd {
-                _ = try arm.decodeIfPresent(_Skipped.self)
-            }
-            self.condition = arm.isAtEnd ? nil : try arm.decodeIfPresent(Package.Manifest.Condition.self)
+            var arm = try container.list(key)
+            let name = try arm.decode(Swift::String.self)
+            let dependency: Package.Manifest.Target.Dependency =
+                switch key {
+                case .product:
+                    .product(
+                        name: Package.Product.Name(_unchecked: name),
+                        package: Package.Name(_unchecked: try arm.decode(Swift::String.self))
+                    )
+
+                case .target: .target(name: Package.Target.Name(_unchecked: name))
+                case .byName: .byName(name)
+                }
+            return (dependency, arm)
         }
 
         func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
-            var arm: any UnkeyedEncodingContainer
+            let key: CodingKeys =
+                switch self.dependency {
+                case .product: .product
+                case .target: .target
+                case .byName: .byName
+                }
+            var arm = container.nestedUnkeyedContainer(forKey: key)
             switch self.dependency {
             case .product(let name, let package):
-                arm = container.nestedUnkeyedContainer(forKey: .product)
                 try arm.encode(name.underlying)
                 try arm.encode(package.underlying)
                 try arm.encodeNil()
 
             case .target(let name):
-                arm = container.nestedUnkeyedContainer(forKey: .target)
                 try arm.encode(name.underlying)
 
             case .byName(let name):
-                arm = container.nestedUnkeyedContainer(forKey: .byName)
                 try arm.encode(name)
             }
             if let condition = self.condition {

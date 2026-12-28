@@ -20,7 +20,7 @@ extension Package.Lock.Name {
         let components = path.split(separator: "/")
         guard !components.isEmpty else { return nil }
         let joined = components.joined(separator: "_").map { $0 == ":" ? "_" : $0 }
-        var bytes = Swift::String("_" + Swift::String(joined) + ".lock").utf8[...].suffix(255)
+        var bytes = Swift::String("_" + Swift::String(joined) + ".lock").utf8.suffix(255)
         while let first = bytes.first, first & 0b1100_0000 == 0b1000_0000 { bytes = bytes.dropFirst() }
         self.init(value: Swift::String(decoding: bytes, as: Swift::UTF8.self))
     }

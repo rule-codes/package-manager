@@ -8,9 +8,7 @@ extension Package.Manifest {
         do throws(Git.Branch.Error) {
             return try Git.Branch(string)
         } catch {
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(codingPath: [], debugDescription: "Invalid branch name '\(string)'")
-            )
+            throw Package.Manifest.Evaluation._corrupt("Invalid branch name '\(string)'")
         }
     }
 
@@ -20,9 +18,7 @@ extension Package.Manifest {
         do throws(Git.Object.ID.Error) {
             return try Git.Object.ID(string)
         } catch {
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(codingPath: [], debugDescription: "Invalid object id '\(string)'")
-            )
+            throw Package.Manifest.Evaluation._corrupt("Invalid object id '\(string)'")
         }
     }
 }

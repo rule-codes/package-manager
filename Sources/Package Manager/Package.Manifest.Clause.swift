@@ -84,7 +84,7 @@ extension Package.Manifest.Clause {
             while index < bytes.count, isSpace(bytes[index]) { index += 1 }
             guard index < bytes.count, bytes[index] == open else { continue }
 
-            var parentheses = Package.Manifest.Source.Nesting()
+            var parentheses = Package.Manifest.Nesting()
             var insideString = false
             var escaped = false
             while index < bytes.count {

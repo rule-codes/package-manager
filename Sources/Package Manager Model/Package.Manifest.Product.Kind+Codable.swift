@@ -35,26 +35,23 @@
                 self = .plugin
                 return
             }
-            throw DecodingError.dataCorrupted(
-                DecodingError.Context(
-                    codingPath: container.codingPath,
-                    debugDescription: "Product kind matched none of library/executable/plugin"
-                )
-            )
+            throw Package.Manifest.Evaluation._corrupt("Product kind matched none of library/executable/plugin", at: container.codingPath)
         }
 
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
+            let key: CodingKeys
             switch self {
             case .library(let linkage):
-                try container.encode([linkage], forKey: .library)
+                return try container.encode([linkage], forKey: .library)
 
             case .executable:
-                try container.encodeNil(forKey: .executable)
+                key = .executable
 
             case .plugin:
-                try container.encodeNil(forKey: .plugin)
+                key = .plugin
             }
+            try container.encodeNil(forKey: key)
         }
     }
 #endif

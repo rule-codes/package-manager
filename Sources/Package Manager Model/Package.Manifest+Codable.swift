@@ -28,19 +28,10 @@
                 baseDependencies.append(try Self._dependency(Package.Dependency.Evaluation(wire)))
             }
             let products =
-                try container.decodeIfPresent(
-                    [Self.Product].self,
-                    forKey: .products
-                ) ?? []
+                try container.value(.products) as [Self.Product]? ?? []
             let targets =
-                try container.decodeIfPresent(
-                    [Self.Target].self,
-                    forKey: .targets
-                ) ?? []
-            let platforms = try container.decodeIfPresent(
-                [Package.Platform.Deployment].self,
-                forKey: .platforms
-            )
+                try container.value(.targets) as [Self.Target]? ?? []
+            let platforms = try container.value(.platforms) as [Package.Platform.Deployment]?
 
             let dependencies = Self._backfillProducts(
                 dependencies: baseDependencies,
@@ -72,7 +63,7 @@
             try container.encode(wireDependencies, forKey: .dependencies)
             try container.encode(self.products, forKey: .products)
             try container.encode(self.targets, forKey: .targets)
-            try container.encodeIfPresent(self.platforms, forKey: .platforms)
+            if let platforms { try container.encode(platforms, forKey: .platforms) }
         }
     }
 
@@ -86,20 +77,10 @@
             do throws(Version.Semantic.Parser.Error) {
                 semantic = try Version.Semantic.parser.parse(&input)
             } catch {
-                throw DecodingError.dataCorrupted(
-                    DecodingError.Context(
-                        codingPath: [],
-                        debugDescription: "Invalid semantic version '\(string)': \(error)"
-                    )
-                )
+                throw Package.Manifest.Evaluation._corrupt("Invalid semantic version '\(string)': \(error)")
             }
             guard input.isEmpty else {
-                throw DecodingError.dataCorrupted(
-                    DecodingError.Context(
-                        codingPath: [],
-                        debugDescription: "Invalid semantic version '\(string)': trailing content"
-                    )
-                )
+                throw Package.Manifest.Evaluation._corrupt("Invalid semantic version '\(string)': trailing content")
             }
             return semantic
         }
@@ -109,13 +90,7 @@
         ) throws(DecodingError) -> Package.Identity {
 
             guard let dot = string.firstIndex(of: ".") else {
-                throw DecodingError.dataCorrupted(
-                    DecodingError.Context(
-                        codingPath: [],
-                        debugDescription:
-                            "Invalid registry identity '\(string)' — expected 'scope.name'"
-                    )
-                )
+                throw Package.Manifest.Evaluation._corrupt("Invalid registry identity '\(string)' — expected 'scope.name'")
             }
             let scope = Swift::String(string[..<dot])
             let name = Swift::String(string[string.index(after: dot)...])

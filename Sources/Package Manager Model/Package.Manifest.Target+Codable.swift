@@ -28,18 +28,15 @@
                 )
             }
             let wires =
-                try container.decodeIfPresent(
-                    [_DependencyWire].self,
-                    forKey: .dependencies
-                ) ?? []
+                try container.value(.dependencies) as [_DependencyWire]? ?? []
             var conditions: [Package.Manifest.Target.Dependency: Package.Manifest.Condition] = [:]
             for wire in wires {
                 conditions[wire.dependency] = wire.condition
             }
-            let path = try container.decodeIfPresent(Path::Path.self, forKey: .path)
-            let exclude = try container.decodeIfPresent([Swift::String].self, forKey: .exclude) ?? []
-            let sources = try container.decodeIfPresent([Swift::String].self, forKey: .sources)
-            let settings = try container.decodeIfPresent([_SettingWire].self, forKey: .settings) ?? []
+            let path = try container.value(.path) as Path::Path?
+            let exclude = try container.value(.exclude) as [Swift::String]? ?? []
+            let sources = try container.value(.sources) as [Swift::String]?
+            let settings = try container.value(.settings) as [_SettingWire]? ?? []
             self.init(
                 name: Package.Target.Name(_unchecked: nameString),
                 kind: kind,
@@ -61,9 +58,9 @@
                 self.dependencies.map { _DependencyWire(dependency: $0, condition: self.conditions[$0]) },
                 forKey: .dependencies
             )
-            try container.encodeIfPresent(self.path, forKey: .path)
+            if let path { try container.encode(path, forKey: .path) }
             if !self.exclude.isEmpty { try container.encode(self.exclude, forKey: .exclude) }
-            try container.encodeIfPresent(self.sources, forKey: .sources)
+            if let sources { try container.encode(sources, forKey: .sources) }
             if !self.settings.isEmpty {
                 try container.encode(self.settings.map { _SettingWire(condition: $0) }, forKey: .settings)
             }

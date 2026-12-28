@@ -9,10 +9,7 @@
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.init(
                 name: try container.decode(Swift::String.self, forKey: .name),
-                enabledTraits: try container.decodeIfPresent(
-                    [Swift::String].self,
-                    forKey: .enabledTraits
-                ) ?? []
+                enabledTraits: try container.value(.enabledTraits) as [Swift::String]? ?? []
             )
         }
     }

@@ -29,30 +29,29 @@ extension Package.Manifest {
     public static func recognizes(_ source: [Byte]) -> Swift::Bool {
         let tokens: [Package.Dependency.Declaration.Parser.Token]
         do throws(Package.Dependency.Declaration.Parser.Error) {
-            tokens = try Package.Dependency.Declaration.Parser().tokenize(source.lazy.map(\.underlying))
+            tokens = try Package.Dependency.Declaration.Parser().tokenize(
+                Swift::String(decoding: source.map(\.underlying), as: Swift::UTF8.self)
+            )
         } catch {
             return false
         }
-        for index in tokens.indices {
-            if tokens[index].kind == .identifier("import"),
-                index + 1 < tokens.count,
-                tokens[index + 1].kind == .identifier("PackageDescription")
-            {
-                return true
+        var rest = Swift::ArraySlice(tokens)
+        while let token = rest.popFirst() {
+            switch token.kind {
+            case .identifier("import"):
+                if rest.first?.kind == .identifier("PackageDescription") { return true }
+
+            case .identifier("let"), .identifier("var"):
+                guard rest.first?.kind == .identifier("package") else { continue }
+                let value = rest.dropFirst()
+                let isManifest = zip(value.prefix(3), value.dropFirst()).contains { name, next in
+                    name.kind == .identifier("Package") && next.kind == .punctuation(0x28)
+                }
+                if isManifest { return true }
+
+            default:
+                continue
             }
-            guard tokens[index].kind == .identifier("let") || tokens[index].kind == .identifier("var"),
-                index + 1 < tokens.count,
-                tokens[index + 1].kind == .identifier("package")
-            else { continue }
-            let call = tokens.indices.dropFirst(index + 2).prefix(3)
-            guard
-                call.contains(where: { position in
-                    tokens[position].kind == .identifier("Package")
-                        && position + 1 < tokens.count
-                        && tokens[position + 1].kind == .punctuation(0x28)
-                })
-            else { continue }
-            return true
         }
         return false
     }

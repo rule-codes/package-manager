@@ -15,7 +15,12 @@ extension Package.Action {
 
     public init?(words: [Swift::String]) {
         guard let invoked = words.first else { return nil }
-        let name = invoked.lastIndex(of: "/").map { Swift::String(invoked[invoked.index(after: $0)...]) } ?? invoked
+        let name =
+            if let slash = invoked.lastIndex(of: "/") {
+                Swift::String(invoked[invoked.index(after: slash)...])
+            } else {
+                invoked
+            }
         if name == "swift" {
             guard words.count >= 2, let action = Self(rawValue: words[1]) else { return nil }
             self = action

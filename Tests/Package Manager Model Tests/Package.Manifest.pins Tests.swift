@@ -22,6 +22,9 @@ import Testing
         #".package(url: "https://github.com/a/alpha", .exact("1.2.3")),"#,
         #".package(url: "https://github.com/a/alpha", .revision("abc")),"#,
         #".package(id: "a.alpha", exact: Version(1, 2, 3)),"#,
+        #".package(url: "https://github.com/a/alpha", Requirement.exact("1.2.3")),"#,
+        #".package(url: "https://github.com/a/alpha", revision: "abc""#,
+        #".package(name: f(.package(url: "u", exact: "1.0.0"))),"#,
     ])
     func `an edit that adds a revision or exact requirement pins`(
         _ after: Swift::String
@@ -48,12 +51,29 @@ import Testing
         #".package(url: "https://github.com/a/alpha", branch: "main"), // exact: "1.0.0""#,
         #".package(url: "https://github.com/a/alpha", branch: "exact: 1.0.0"),"#,
         #".package(url: "https://github.com/a/alpha", from: "1.0.0"),"#,
+        #".package(url: "https://github.com/a/alpha", .upToNextMajor(from: "1.0.0")),"#,
+        #".package(url: "https://github.com/a/alpha", .exact),"#,
+        #".package(url: "https://github.com/a/alpha", .exact("1.0.0").self),"#,
+        #".product(name: "A", exact: "1.0.0"),"#,
         "",
     ])
     func `a comment, a string or another requirement does not pin`(
         _ after: Swift::String
     ) throws(Package.Dependency.Declaration.Parser.Error) {
         #expect(try !Self.adds(from: Self.branch, to: after))
+    }
+
+    @Test func `the same requirement for another package pins`()
+        throws(Package.Dependency.Declaration.Parser.Error)
+    {
+        #expect(try Self.adds(from: Self.revision, to: #".package(url: "https://github.com/a/beta", revision: "abc"),"#))
+        #expect(
+            try Self.adds(
+                from: #".package(path: "a", .exact("1.0.0")),"#,
+                to: #".package(path: "b", .exact("1.0.0")),"#
+            )
+        )
+        #expect(try Self.adds(from: #".package(id: "a.b", exact: "1"),"#, to: #".package(id: "a.b", revision: "1"),"#))
     }
 
     @Test func `a kept or removed requirement does not pin`()

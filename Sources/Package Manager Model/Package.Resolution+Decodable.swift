@@ -23,7 +23,7 @@
                 )
             }
 
-            let object = try container.nestedContainer(keyedBy: CodingKeys.self, forKey: .object)
+            let object = try container.record(.object)
             self.init(
                 dependencies: try object.decode(
                     [Package.Resolution.Dependency].self,

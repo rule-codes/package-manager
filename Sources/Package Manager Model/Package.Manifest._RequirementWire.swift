@@ -29,13 +29,9 @@ extension Package.Manifest {
                 guard case .inclusive(let lower) = r.lower,
                     case .exclusive(let upper) = r.upper
                 else {
-                    throw EncodingError.invalidValue(
+                    throw Package.Manifest.Evaluation._unencodable(
                         requirement,
-                        EncodingError.Context(
-                            codingPath: [],
-                            debugDescription:
-                                "a manifest range is lower-inclusive and upper-exclusive; unbounded, exclusive lower and inclusive upper bounds are not part of the SwiftPM wire format"
-                        )
+                        "a manifest range is lower-inclusive and upper-exclusive; unbounded, exclusive lower and inclusive upper bounds are not part of the SwiftPM wire format"
                     )
                 }
                 self.init(
@@ -49,12 +45,18 @@ extension Package.Manifest {
                 self.init(revision: [sha])
 
             case .from(let v), .upToNextMajor(from: let v):
-                let upper = "\(v.major.underlying + 1).0.0"
-                self.init(range: [_RangeBounds(lowerBound: v.description, upperBound: upper)])
+                let (major, isPastLast) = v.major.underlying.addingReportingOverflow(1)
+                guard !isPastLast else {
+                    throw Package.Manifest.Evaluation._unencodable(requirement, "no major version follows \(v)")
+                }
+                self.init(range: [_RangeBounds(lowerBound: v.description, upperBound: "\(major).0.0")])
 
             case .upToNextMinor(from: let v):
-                let upper = "\(v.major.underlying).\(v.minor.underlying + 1).0"
-
+                let (minor, isPastLast) = v.minor.underlying.addingReportingOverflow(1)
+                guard !isPastLast else {
+                    throw Package.Manifest.Evaluation._unencodable(requirement, "no minor version follows \(v)")
+                }
+                let upper = "\(v.major.underlying).\(minor).0"
                 self.init(range: [_RangeBounds(lowerBound: v.description, upperBound: upper)])
             }
         }
@@ -74,12 +76,7 @@ extension Package.Requirement {
             } else if let sha = wire.revision?.first {
                 .revision(sha)
             } else {
-                throw DecodingError.dataCorrupted(
-                    DecodingError.Context(
-                        codingPath: [],
-                        debugDescription: "Requirement matched none of exact/range/branch/revision"
-                    )
-                )
+                throw Package.Manifest.Evaluation._corrupt("Requirement matched none of exact/range/branch/revision")
             }
     }
 }
@@ -96,20 +93,20 @@ extension Package.Manifest._RequirementWire: Codable {
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
-            exact: try container.decodeIfPresent([Swift::String].self, forKey: .exact),
-            range: try container.decodeIfPresent([Package.Manifest._RangeBounds].self, forKey: .range),
-            branch: try container.decodeIfPresent([Swift::String].self, forKey: .branch)?
+            exact: try container.value(.exact) as [Swift::String]?,
+            range: try container.value(.range) as [Package.Manifest._RangeBounds]?,
+            branch: try (container.value(.branch) as [Swift::String]?)?
                 .map(Package.Manifest._parseBranch),
-            revision: try container.decodeIfPresent([Swift::String].self, forKey: .revision)?
+            revision: try (container.value(.revision) as [Swift::String]?)?
                 .map(Package.Manifest._parseObject)
         )
     }
 
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encodeIfPresent(exact, forKey: .exact)
-        try container.encodeIfPresent(range, forKey: .range)
-        try container.encodeIfPresent(branch?.map(\.description), forKey: .branch)
-        try container.encodeIfPresent(revision?.map(\.description), forKey: .revision)
+        if let exact { try container.encode(exact, forKey: .exact) }
+        if let range { try container.encode(range, forKey: .range) }
+        if let branch { try container.encode(branch.map(\.description), forKey: .branch) }
+        if let revision { try container.encode(revision.map(\.description), forKey: .revision) }
     }
 }
