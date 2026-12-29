@@ -20,19 +20,6 @@
         }
 
         init(from decoder: any Decoder) throws {
-            var (dependency, rest) = try Self.dependency(from: decoder)
-            if case .product = dependency, !rest.isAtEnd {
-                _ = try rest.decodeIfPresent(_Skipped.self)
-            }
-            self.init(
-                dependency: dependency,
-                condition: rest.isAtEnd ? nil : try rest.decodeIfPresent(Package.Manifest.Condition.self)
-            )
-        }
-
-        internal static func dependency(
-            from decoder: any Decoder
-        ) throws -> (dependency: Package.Manifest.Target.Dependency, rest: any UnkeyedDecodingContainer) {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let key: CodingKeys
             if container.contains(.product) {
@@ -47,7 +34,7 @@
                     at: container.codingPath
                 )
             }
-            var arm = try container.list(key)
+            var arm = try container.nestedUnkeyedContainer(forKey: key)
             let name = try arm.decode(Swift::String.self)
             let dependency: Package.Manifest.Target.Dependency =
                 switch key {
@@ -60,7 +47,13 @@
                 case .target: .target(name: Package.Target.Name(_unchecked: name))
                 case .byName: .byName(name)
                 }
-            return (dependency, arm)
+            if case .product = dependency, !arm.isAtEnd {
+                _ = try arm.decodeIfPresent(_Skipped.self)
+            }
+            self.init(
+                dependency: dependency,
+                condition: arm.isAtEnd ? nil : try arm.decodeIfPresent(Package.Manifest.Condition.self)
+            )
         }
 
         func encode(to encoder: any Encoder) throws {

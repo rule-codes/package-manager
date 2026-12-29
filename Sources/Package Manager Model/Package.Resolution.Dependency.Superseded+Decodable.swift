@@ -11,7 +11,7 @@
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            let state = try container.record(.state)
+            let state = try container.nestedContainer(keyedBy: CodingKeys.self, forKey: .state)
             let name = try state.decode(Swift::String.self, forKey: .name)
 
             guard name == "sourceControlCheckout" else {

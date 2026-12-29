@@ -28,10 +28,10 @@
                 baseDependencies.append(try Self._dependency(Package.Dependency.Evaluation(wire)))
             }
             let products =
-                try container.value(.products) as [Self.Product]? ?? []
+                try container.decodeIfPresent([Self.Product].self, forKey: .products) ?? []
             let targets =
-                try container.value(.targets) as [Self.Target]? ?? []
-            let platforms = try container.value(.platforms) as [Package.Platform.Deployment]?
+                try container.decodeIfPresent([Self.Target].self, forKey: .targets) ?? []
+            let platforms = try container.decodeIfPresent([Package.Platform.Deployment].self, forKey: .platforms)
 
             let dependencies = Self._backfillProducts(
                 dependencies: baseDependencies,

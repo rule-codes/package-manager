@@ -16,10 +16,10 @@
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
 
-            let state = try container.record(.state)
+            let state = try container.nestedContainer(keyedBy: CodingKeys.self, forKey: .state)
             let name = try state.decode(Swift::String.self, forKey: .name)
 
-            let superseded = try container.value(.basedOn) as Package.Resolution.Dependency.Superseded?
+            let superseded = try container.decodeIfPresent(Package.Resolution.Dependency.Superseded.self, forKey: .basedOn)
 
             let resolved: Package.Resolution.Dependency.State
             switch name {

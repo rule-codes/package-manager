@@ -93,11 +93,11 @@ extension Package.Manifest._RequirementWire: Codable {
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
-            exact: try container.value(.exact) as [Swift::String]?,
-            range: try container.value(.range) as [Package.Manifest._RangeBounds]?,
-            branch: try (container.value(.branch) as [Swift::String]?)?
+            exact: try container.decodeIfPresent([Swift::String].self, forKey: .exact),
+            range: try container.decodeIfPresent([Package.Manifest._RangeBounds].self, forKey: .range),
+            branch: try (container.decodeIfPresent([Swift::String].self, forKey: .branch))?
                 .map(Package.Manifest._parseBranch),
-            revision: try (container.value(.revision) as [Swift::String]?)?
+            revision: try (container.decodeIfPresent([Swift::String].self, forKey: .revision))?
                 .map(Package.Manifest._parseObject)
         )
     }

@@ -28,15 +28,15 @@
                 )
             }
             let wires =
-                try container.value(.dependencies) as [_DependencyWire]? ?? []
+                try container.decodeIfPresent([_DependencyWire].self, forKey: .dependencies) ?? []
             var conditions: [Package.Manifest.Target.Dependency: Package.Manifest.Condition] = [:]
             for wire in wires {
                 conditions[wire.dependency] = wire.condition
             }
-            let path = try container.value(.path) as Path::Path?
-            let exclude = try container.value(.exclude) as [Swift::String]? ?? []
-            let sources = try container.value(.sources) as [Swift::String]?
-            let settings = try container.value(.settings) as [_SettingWire]? ?? []
+            let path = try container.decodeIfPresent(Path::Path.self, forKey: .path)
+            let exclude = try container.decodeIfPresent([Swift::String].self, forKey: .exclude) ?? []
+            let sources = try container.decodeIfPresent([Swift::String].self, forKey: .sources)
+            let settings = try container.decodeIfPresent([_SettingWire].self, forKey: .settings) ?? []
             self.init(
                 name: Package.Target.Name(_unchecked: nameString),
                 kind: kind,

@@ -34,12 +34,12 @@
             }
 
             let products =
-                try container.value(.products) as [Package.Manifest.Product]? ?? []
+                try container.decodeIfPresent([Package.Manifest.Product].self, forKey: .products) ?? []
             let targets =
-                try container.value(.targets) as [Package.Manifest.Target]? ?? []
-            let platforms = try container.value(.platforms) as [Package.Platform.Deployment]?
+                try container.decodeIfPresent([Package.Manifest.Target].self, forKey: .targets) ?? []
+            let platforms = try container.decodeIfPresent([Package.Platform.Deployment].self, forKey: .platforms)
             let traits =
-                try container.value(.traits) as [Package.Manifest.Trait]? ?? []
+                try container.decodeIfPresent([Package.Manifest.Trait].self, forKey: .traits) ?? []
 
             self.init(
                 name: name,

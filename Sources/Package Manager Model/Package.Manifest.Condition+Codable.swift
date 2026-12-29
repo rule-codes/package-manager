@@ -8,8 +8,8 @@
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.init(
-                platforms: try container.value(.platformNames) as [Swift::String]? ?? [],
-                traits: try container.value(.traits) as Swift::Set<Swift::String>?
+                platforms: try container.decodeIfPresent([Swift::String].self, forKey: .platformNames) ?? [],
+                traits: try container.decodeIfPresent(Swift::Set<Swift::String>.self, forKey: .traits)
             )
         }
 

@@ -2,7 +2,7 @@
     extension Package.Manifest.Target.Dependency: Codable {
 
         public init(from decoder: any Decoder) throws {
-            self = try Package.Manifest.Target._DependencyWire.dependency(from: decoder).dependency
+            self = try Package.Manifest.Target._DependencyWire(from: decoder).dependency
         }
 
         public func encode(to encoder: any Encoder) throws {
