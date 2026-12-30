@@ -132,7 +132,7 @@ extension Package.Manager {
                 )
             )
         } catch {
-            throw .execution
+            throw .execution(error)
         }
     }
 

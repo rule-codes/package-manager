@@ -6,7 +6,7 @@ extension Package.Manager {
     // UNFROZEN: a list of failures, which grows as the package does.
     public enum Error: Swift.Error, Equatable {
 
-        case execution
+        case execution(Process.Error)
 
         case command(termination: Process.Status, stderr: [UInt8])
 

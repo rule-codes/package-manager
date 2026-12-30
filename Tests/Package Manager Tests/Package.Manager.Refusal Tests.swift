@@ -144,15 +144,20 @@
                 }
             }
 
+            private static func isUnstarted(_ body: () throws(Package.Manager.Error) -> Void) -> Bool {
+                do throws(Package.Manager.Error) { try body() } catch { if case .execution = error { return true } }
+                return false
+            }
+
             @Test
             func `an executable that is absent did not run`() throws {
                 let manager = Package.Manager(executable: "/absent/swift")
                 let directory = try File.Directory(validating: "/")
 
-                #expect(throws: Package.Manager.Error.execution) { try manager.build(product: "tool", at: directory) }
-                #expect(throws: Package.Manager.Error.execution) { try manager.unedit("alpha", at: directory) }
-                #expect(throws: Package.Manager.Error.execution) { _ = try manager.manifest(at: directory) }
-                #expect(throws: Package.Manager.Error.execution) { _ = try manager.toolchain(timeout: .seconds(30)) }
+                #expect(Self.isUnstarted { () throws(Package.Manager.Error) in try manager.build(product: "tool", at: directory) })
+                #expect(Self.isUnstarted { () throws(Package.Manager.Error) in try manager.unedit("alpha", at: directory) })
+                #expect(Self.isUnstarted { () throws(Package.Manager.Error) in _ = try manager.manifest(at: directory) })
+                #expect(Self.isUnstarted { () throws(Package.Manager.Error) in _ = try manager.toolchain(timeout: .seconds(30)) })
             }
 
             @Test
@@ -163,10 +168,8 @@
                 let step = Package.Build.Step(directory: directory, arguments: ["/bin/echo", "a\0b"])
 
                 #expect(throws: Package.Build.Error.execution(arguments: step.arguments)) { try step.run() }
-                #expect(throws: Package.Manager.Error.execution) { try Package.Manager().unedit("a\0b", at: directory) }
-                #expect(throws: Package.Manager.Error.execution) {
-                    try Package.Manager(executable: "/bin/echo\0").unedit("a", at: directory)
-                }
+                #expect(Self.isUnstarted { () throws(Package.Manager.Error) in try Package.Manager().unedit("a\0b", at: directory) })
+                #expect(Self.isUnstarted { () throws(Package.Manager.Error) in try Package.Manager(executable: "/bin/echo\0").unedit("a", at: directory) })
             }
 
             @Test

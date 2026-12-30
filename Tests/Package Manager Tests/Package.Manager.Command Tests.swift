@@ -62,7 +62,7 @@
                 }
 
                 #expect(evaluation.name == "alpha")
-                #expect(throws: Package.Manager.Error.execution) {
+                #expect(throws: Package.Manager.Error.execution(.executableNotFound(Package.Manager.launcher))) {
                     try Package.Manager().evaluation(at: directory) { configuration throws(Process.Error) in throw .executableNotFound(configuration.executable) }
                 }
             }
