@@ -4,7 +4,7 @@ Use this package when a tool needs to ask SwiftPM about a package on disk, or to
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -19,10 +19,6 @@ Module `Async` here has the same name as the one of vapor/core; to use both, wri
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
 
 Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
 
@@ -89,9 +85,11 @@ Module `XML` here has the same name as the one of apple/swift-mmio, and no alias
 - `Package.Manifest.Redirection.Rewrite` (struct)
 - `Package.Manifest.Source` (enum)
 - `Package.Resolved.Error` (enum)
+- `Package.Root` (struct)
 
 ### Package_Manager_Model
 
+- `Package.Action` (enum)
 - `Package.Command` (struct)
 - `Package.Dependency` (struct)
 - `Package.Dependency.Declaration` (enum)
@@ -105,6 +103,8 @@ Module `XML` here has the same name as the one of apple/swift-mmio, and no alias
 - `Package.Dependency.Source` (enum)
 - `Package.Dependency.Source.Kind` (enum)
 - `Package.Identity` (struct)
+- `Package.Lock` (enum)
+- `Package.Lock.Name` (struct)
 - `Package.Manifest` (struct)
 - `Package.Manifest.Condition` (struct)
 - `Package.Manifest.Evaluation` (struct)
