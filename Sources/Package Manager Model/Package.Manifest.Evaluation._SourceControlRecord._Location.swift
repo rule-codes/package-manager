@@ -1,7 +1,9 @@
-extension Package.Manifest.Evaluation._SourceControlRecord {
+#if !hasFeature(Embedded)
+    extension Package.Manifest.Evaluation._SourceControlRecord {
 
-    internal struct _Location: Decodable {
-        let remote: [Package.Manifest._SourceControlRecord._Location._Remote]?
-        let local: [Swift::String]?
+        internal struct _Location: Decodable {
+            let remote: [Package.Manifest._SourceControlRecord._Location._Remote]?
+            let local: [Swift::String]?
+        }
     }
-}
+#endif

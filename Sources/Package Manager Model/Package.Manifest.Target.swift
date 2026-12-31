@@ -23,7 +23,7 @@ extension Package.Manifest {
         @Default(nil)
         public let sources: [Swift::String]?
 
-        @Default([:])
+        @Default([Dependency: Package.Manifest.Condition]())
         public let conditions: [Dependency: Package.Manifest.Condition]
 
         @Default([])

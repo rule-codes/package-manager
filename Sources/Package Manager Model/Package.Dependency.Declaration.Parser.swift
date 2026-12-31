@@ -91,10 +91,10 @@ extension Package.Dependency.Declaration.Parser {
             while let argument = call.next() {
                 switch label(of: argument) {
                 case "url", "path", "id":
-                    dependency = argument.dropFirst(2).map(\.kind)
+                    dependency = argument.dropFirst(2).map { $0.kind }
 
                 case let requirement? where requirement == "exact" || requirement == "revision":
-                    requirements.append((requirement, argument.dropFirst(2).map(\.kind)))
+                    requirements.append((requirement, argument.dropFirst(2).map { $0.kind }))
 
                 case nil:
                     if let requirement = requirement(in: argument) { requirements.append(requirement) }
@@ -114,7 +114,7 @@ extension Package.Dependency.Declaration.Parser {
     ) -> (requirement: Swift::String, value: [Token.Kind])? {
         guard argument.last?.kind == .punctuation(0x29) else { return nil }
         guard let call = Call(in: argument, where: { $0 == "exact" || $0 == "revision" }) else { return nil }
-        return (call.name, call.rest.dropLast().map(\.kind))
+        return (call.name, call.rest.dropLast().map { $0.kind })
     }
 }
 
