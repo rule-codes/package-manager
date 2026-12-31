@@ -17,7 +17,8 @@
                 )
             }
             let text = try container.decode(Swift::String.self, forKey: .version)
-            guard let version = Version.Tools(parsing: text) else {
+            let spelled = text.contains(".") ? text : text + ".0"
+            guard let version = Version.Tools(parsing: spelled) else {
                 throw DecodingError.dataCorruptedError(
                     forKey: .version,
                     in: container,

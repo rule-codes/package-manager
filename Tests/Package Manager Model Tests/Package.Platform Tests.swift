@@ -50,6 +50,14 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
     }
 
     @Test
+    func `Package.Platform.Deployment reads a version with its minor omitted as minor zero`() throws {
+        let json = #"{"options": [], "platformName": "macos", "version": "14"}"#
+        let supported = try JSONDecoder().decode(Package.Platform.Deployment.self, from: Data(json.utf8))
+        #expect(supported.platform == .macOS)
+        #expect(supported.version == Version.Tools(major: 14, minor: 0))
+    }
+
+    @Test
     func `Package.Platform.Deployment array decodes from dump-package platforms[]`() throws {
         let json = """
             [
