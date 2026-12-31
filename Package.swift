@@ -14,6 +14,13 @@ let package = Package(
     products: [
         .library(name: "Package Manager", targets: ["Package Manager"]),
         .library(name: "Package Manager Model", targets: ["Package Manager Model"]),
+        .library(name: "Package Manager Syntax", targets: ["Package Manager Syntax"]),
+    ],
+    traits: [
+        .trait(
+            name: "SwiftSyntax",
+            description: "Package Manager Syntax: what a Package.swift declares, read by its syntax without running it. Takes swift-syntax."
+        )
     ],
     dependencies: [
         .package(
@@ -33,6 +40,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(url: "https://github.com/rule-codes/messagepack", branch: "main"),
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
         .target(
@@ -89,6 +97,26 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .product(name: "MessagePack", package: "messagepack"),
                 .product(name: "Process", package: "process"),
+            ]
+        ),
+        .target(
+            name: "Package Manager Syntax",
+            dependencies: [
+                .product(name: "Git", package: "git", condition: .when(traits: ["SwiftSyntax"])),
+                .target(name: "Package Manager Model"),
+                .product(name: "Path", package: "path", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
+            ]
+        ),
+        .testTarget(
+            name: "Package Manager Syntax Tests",
+            dependencies: [
+                .product(name: "Git", package: "git"),
+                .target(name: "Package Manager Syntax"),
+                .product(name: "Path", package: "path"),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
             ]
         ),
     ],
