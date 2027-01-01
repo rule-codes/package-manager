@@ -4,6 +4,7 @@
     import Git
     import Package_Manager_Model
     import Process
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import Package_Manager
@@ -90,7 +91,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a stream that was not read has nothing written`() {
                 #expect(Process.Output.written(nil) == [])
                 #expect(Process.Output.written([1, 2]) == [1, 2])

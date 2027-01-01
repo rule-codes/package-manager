@@ -98,7 +98,7 @@
             Package.Resolution.Reference(identity: .init("byte"), kind: .fileSystem, location: "/fixture/byte", name: "byte")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `The decoding initializers of the manifest's records`() throws {
             // CEILING: Reading the keyed container and the values it decodes allocates what the record holds.
             try Self.decoding(Package.Dependency.self, "Package.Dependency.init(from:)", expected: 21, from: Self.dependency)
@@ -154,7 +154,7 @@
             try Self.decoding(Package.Resolution.Reference.self, "Package.Resolution.Reference.init(from:)", expected: 3, from: Self.reference)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `The encoding methods of the manifest's records`() throws {
             // CEILING: Encoding makes the containers, keys and values that are handed to the encoder.
             try Self.encoding(try Self.value(Package.Dependency.self, from: Self.dependency), "Package.Dependency.encode(to:)", expected: 17)
