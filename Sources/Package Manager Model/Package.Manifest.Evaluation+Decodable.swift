@@ -1,4 +1,6 @@
 #if !hasFeature(Embedded)
+    internal import Package_Registry
+
     extension Package.Manifest.Evaluation: Decodable {
         private enum CodingKeys: Swift::String, CodingKey {
             case name
@@ -108,9 +110,14 @@
         }
 
         internal static func _registry(
-            _ token: Swift::String
-        ) throws(DecodingError) -> Package.Identity {
-            try Package.Manifest._parseIdentity(token)
+            _ token: Swift::String,
+            at path: [any CodingKey] = []
+        ) throws(DecodingError) -> Package.Registry.Identifier {
+            do throws(Package.Registry.Identifier.Error) {
+                return try Package.Registry.Identifier(token)
+            } catch {
+                throw _corrupt("Invalid registry identity '\(token)': \(error)", at: path)
+            }
         }
 
         internal static func _backfillProducts(

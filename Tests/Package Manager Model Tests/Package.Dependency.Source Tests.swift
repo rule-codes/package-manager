@@ -1,6 +1,7 @@
 import Byte
 import Git
 import IETF_RFC_3986
+import Package_Registry
 import Testing
 import URI
 
@@ -15,7 +16,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Source {
     @Test
     func `each way to state a source gives its requirement`() throws {
         let url = try URI("https://example.com/alpha")
-        let identity = Package.Identity(scope: "scope", name: "name")
+        let identity = try Package.Registry.Identifier("scope.name")
         let object = try Git.Object.ID("9bbec44787745de50bc80ed8191d055ba51ed2b5")
         let branch = Git.Branch("main")
 

@@ -5,6 +5,7 @@ internal import JSON
 internal import JSON_Standard_Library_Integration
 internal import NIST_FIPS_180
 public import Package_Manager_Model
+internal import Package_Registry
 internal import Path
 public import Process
 internal import URI
@@ -494,14 +495,12 @@ extension Package.Manager {
         return parsed
     }
 
-    private func identity(_ value: Swift.String) throws(JSON.Error) -> Package.Identity {
-        guard let dot = value.firstIndex(of: ".") else {
+    private func identity(_ value: Swift.String) throws(JSON.Error) -> Package.Registry.Identifier {
+        do throws(Package.Registry.Identifier.Error) {
+            return try Package.Registry.Identifier(value)
+        } catch {
             throw .typeMismatch(expected: "registry identity 'scope.name'", got: value)
         }
-        return .init(
-            scope: Swift.String(value[..<dot]),
-            name: Swift.String(value[value.index(after: dot)...])
-        )
     }
 }
 

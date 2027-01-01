@@ -1,5 +1,6 @@
 private import JSON
 public import Package_Manager_Model
+private import Package_Registry
 
 extension Package.Manifest.Identity {
 
@@ -9,7 +10,7 @@ extension Package.Manifest.Identity {
 extension Package.Manifest.Identity.Conflict {
 
     public static func isRootManifest(_ name: Swift.String) -> Swift.Bool {
-        Package.Manifest.isFileName(name)
+        Package.Registry.Manifest.Filename(name) != nil
     }
 
     public static func entries(

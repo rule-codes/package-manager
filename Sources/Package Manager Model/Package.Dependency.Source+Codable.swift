@@ -1,4 +1,5 @@
 internal import IETF_RFC_3986
+internal import Package_Registry
 internal import Path
 internal import URI
 
@@ -38,7 +39,10 @@ internal import URI
                 self = .url(url, requirement)
 
             case .registry:
-                let identity = try container.decode(Package.Identity.self, forKey: .identity)
+                let identity = try Package.Manifest.Evaluation._registry(
+                    container.decode(Swift::String.self, forKey: .identity),
+                    at: container.codingPath + [CodingKeys.identity]
+                )
                 let requirement = try container.decode(
                     Package.Requirement.self,
                     forKey: .requirement
@@ -61,7 +65,7 @@ internal import URI
 
             case .registry(let identity, let requirement):
                 try container.encode(Kind.registry, forKey: .kind)
-                try container.encode(identity, forKey: .identity)
+                try container.encode(identity.description, forKey: .identity)
                 try container.encode(requirement, forKey: .requirement)
             }
         }

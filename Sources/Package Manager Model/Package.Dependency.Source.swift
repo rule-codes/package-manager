@@ -1,4 +1,5 @@
 public import Git
+public import Package_Registry
 public import Path
 public import URI
 
@@ -11,7 +12,7 @@ extension Package.Dependency {
 
         case url(URI, Package.Requirement)
 
-        case registry(Package.Identity, Package.Requirement)
+        case registry(Package.Registry.Identifier, Package.Requirement)
     }
 }
 
@@ -51,7 +52,7 @@ extension Package.Dependency.Source {
 
     @inlinable
     public static func registry(
-        _ identity: Package.Identity,
+        _ identity: Package.Registry.Identifier,
         from version: Version.Semantic
     ) -> Self {
         .registry(identity, .from(version))
@@ -59,7 +60,7 @@ extension Package.Dependency.Source {
 
     @inlinable
     public static func registry(
-        _ identity: Package.Identity,
+        _ identity: Package.Registry.Identifier,
         exact version: Version.Semantic
     ) -> Self {
         .registry(identity, .exact(version))

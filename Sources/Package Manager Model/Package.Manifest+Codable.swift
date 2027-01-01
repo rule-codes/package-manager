@@ -85,18 +85,6 @@
             return semantic
         }
 
-        internal static func _parseIdentity(
-            _ string: Swift::String
-        ) throws(DecodingError) -> Package.Identity {
-
-            guard let dot = string.firstIndex(of: ".") else {
-                throw Package.Manifest.Evaluation._corrupt("Invalid registry identity '\(string)' — expected 'scope.name'")
-            }
-            let scope = Swift::String(string[..<dot])
-            let name = Swift::String(string[string.index(after: dot)...])
-            return Package.Identity(scope: scope, name: name)
-        }
-
         internal static func _dependency(
             _ evaluation: Package.Dependency.Evaluation
         ) throws(DecodingError) -> Package.Dependency {

@@ -102,7 +102,6 @@ Module `XML` here has the same name as the one of apple/swift-mmio, and no alias
 - `Package.Dependency.Evaluation.Trait` (struct)
 - `Package.Dependency.Source` (enum)
 - `Package.Dependency.Source.Kind` (enum)
-- `Package.Identity` (struct)
 - `Package.Lock` (enum)
 - `Package.Lock.Name` (struct)
 - `Package.Manifest` (struct)

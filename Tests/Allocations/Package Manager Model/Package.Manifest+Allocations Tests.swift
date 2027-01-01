@@ -4,6 +4,7 @@
     import Git
     import Package
     import Package_Manager_Model
+    import Package_Registry
     import Path
     import Testing
     import URI
@@ -56,8 +57,6 @@
 
         private static let revision = "9bbec44787745de50bc80ed8191d055ba51ed2b5"
 
-        private static let identity = #"{"scope":"apple","name":"example"}"#
-
         private static let requirement = #"{"kind":"branch","branch":"main"}"#
 
         private static let source = #"{"kind":"url","url":"https://github.com/rule-codes/byte.git","requirement":{"kind":"branch","branch":"main"}}"#
@@ -106,8 +105,6 @@
             try Self.decoding(Package.Dependency.Evaluation.self, "Package.Dependency.Evaluation.init(from:)", expected: 20, from: Self.evaluated)
             // CEILING: Reading the keyed container and the values it decodes allocates what the record holds.
             try Self.decoding(Package.Dependency.Source.self, "Package.Dependency.Source.init(from:)", expected: 10, from: Self.source)
-            // CEILING: Reading the keyed container and the values it decodes allocates what the record holds.
-            try Self.decoding(Package.Identity.self, "Package.Identity.init(from:)", expected: 2, from: Self.identity)
             // CEILING: Reading the keyed container and the values it decodes allocates what the record holds.
             try Self.decoding(Package.Manifest.self, "Package.Manifest.init(from:)", expected: 14, from: Self.manifest)
             // CEILING: Reading the keyed container and the values it decodes allocates what the record holds.
@@ -161,8 +158,6 @@
             // CEILING: Encoding makes the containers, keys and values that are handed to the encoder.
             try Self.encoding(try Self.value(Package.Dependency.Source.self, from: Self.source), "Package.Dependency.Source.encode(to:)", expected: 7)
             // CEILING: Encoding makes the containers, keys and values that are handed to the encoder.
-            try Self.encoding(try Self.value(Package.Identity.self, from: Self.identity), "Package.Identity.encode(to:)", expected: 1)
-            // CEILING: Encoding makes the containers, keys and values that are handed to the encoder.
             try Self.encoding(try Self.value(Package.Manifest.self, from: Self.manifest), "Package.Manifest.encode(to:)", expected: 14)
             // CEILING: Encoding makes the containers, keys and values that are handed to the encoder.
             try Self.encoding(try Self.value(Package.Manifest.Condition.self, from: Self.condition), "Package.Manifest.Condition.encode(to:)", expected: 2)
@@ -195,7 +190,7 @@
         @Test
         func `The sources of a dependency made from a version`() throws {
             let url = try URI("https://github.com/rule-codes/byte.git")
-            let identity = Package.Identity(scope: "apple", name: "example")
+            let identity = try Package.Registry.Identifier("apple.example")
             let version = Version.Semantic(major: 1, minor: 0, patch: 0)
             let next = Version.Semantic(major: 2, minor: 0, patch: 0)
             let revision = try Git.Object.ID(Self.revision)

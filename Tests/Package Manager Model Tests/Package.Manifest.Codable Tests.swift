@@ -1,6 +1,7 @@
 import Foundation
 import Git
 import IETF_RFC_3986
+import Package_Registry
 import Path
 import Testing
 import URI
@@ -206,8 +207,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
             Issue.record("expected .registry source")
             return
         }
-        #expect(identity.scope == "apple")
-        #expect(identity.name == "swift-argument-parser")
+        #expect(try identity == Package.Registry.Identifier("apple.swift-argument-parser"))
         guard case .exact(let v) = requirement else {
             Issue.record("expected .exact requirement")
             return
@@ -263,8 +263,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
             Issue.record("dep 1 expected url")
         }
         if case .registry(let id, _) = manifest.dependencies[2].source {
-            #expect(id.scope == "apple")
-            #expect(id.name == "swift-something")
+            #expect(try id == Package.Registry.Identifier("apple.swift-something"))
         } else {
             Issue.record("dep 2 expected registry")
         }
@@ -338,7 +337,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
                 ),
                 Package.Dependency(
                     source: .registry(
-                        Package.Identity(scope: "apple", name: "swift-something"),
+                        try Package.Registry.Identifier("apple.swift-something"),
                         .branch("main")
                     ),
                     name: "apple.swift-something",

@@ -39,7 +39,7 @@
 
                     self.init(registry: [
                         _RegistryRecord(
-                            identity: "\(identity.scope).\(identity.name)",
+                            identity: "\(identity)",
                             requirement: try _RequirementWire(from: requirement)
                         )
                     ])

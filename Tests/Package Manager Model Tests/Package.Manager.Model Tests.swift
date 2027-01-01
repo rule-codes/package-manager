@@ -1,6 +1,7 @@
 import Foundation
 import IETF_RFC_3986
 import Package_Manager_Model
+import Package_Registry
 import Path
 import Testing
 import URI
@@ -23,14 +24,6 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests` {
 }
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable Round-Trip` {
-    @Test
-    func `Package.Identity round-trips through JSON`() throws {
-        let identity = Package.Identity(scope: "apple", name: "swift-argument-parser")
-        let encoded = try JSONEncoder().encode(identity)
-        let decoded = try JSONDecoder().decode(Package.Identity.self, from: encoded)
-        #expect(decoded == identity)
-    }
-
     @Test
     func `Package.Requirement.from round-trips through JSON`() throws {
         let requirement: Package.Requirement = .from(Version.Semantic(major: 1, minor: 5, patch: 0))
@@ -102,7 +95,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
     func `Package.Dependency registry-form round-trips through JSON`() throws {
         let dependency = Package.Dependency(
             source: .registry(
-                Package.Identity(scope: "apple", name: "swift-argument-parser"),
+                try Package.Registry.Identifier("apple.swift-argument-parser"),
                 from: Version.Semantic(major: 1, minor: 5, patch: 0)
             ),
             name: "swift-argument-parser",
@@ -115,13 +108,6 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.`Codable R
 }
 
 extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Unit {
-    @Test
-    func `Package.Identity has scope and name`() {
-        let identity = Package.Identity(scope: "apple", name: "swift-argument-parser")
-        #expect(identity.scope == "apple")
-        #expect(identity.name == "swift-argument-parser")
-    }
-
     @Test
     func `Package.Dependency.Source path carries SwiftPM path string`() {
         let source = Package.Dependency.Source.path("/tmp/swift-foo")

@@ -1,6 +1,7 @@
 import Foundation
 import Git
 import IETF_RFC_3986
+import Package_Registry
 import Path
 import Testing
 import URI
@@ -76,9 +77,18 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Wire {
         #"{"kind":"url","url":"https://example.com/a","requirement":{"kind":"branch","branch":"a..b"}}"#,
         #"{"kind":"url","url":"https://example.com/a","requirement":{"kind":"revision","revision":"main"}}"#,
         #"{"kind":"url","url":"https://example.com/a","requirement":{"kind":"exact","version":"1.2.3 and more"}}"#,
+        #"{"kind":"registry","identity":"a.b.c","requirement":{"kind":"exact","version":"1.2.3"}}"#,
     ])
     func `a source with text that is no location or requirement is refused`(_ json: Swift::String) {
         #expect(throws: DecodingError.self) { _ = try decode(Package.Dependency.Source.self, json) }
+    }
+
+    @Test
+    func `a registry source is written with its identifier as one text`() throws {
+        let source = Package.Dependency.Source.registry(try Package.Registry.Identifier("Apple.example"), .branch("main"))
+        let text = Swift::String(decoding: try JSONEncoder().encode(source), as: UTF8.self)
+        #expect(text.contains(#""identity":"Apple.example""#))
+        #expect(try decode(Package.Dependency.Source.self, text) == source)
     }
 
     @Test
@@ -89,7 +99,10 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Wire {
 
     @Test(arguments: [
         #"{"fileSystem":[{"identity":"a"}]}"#,
+        #"{"registry":[{"identity":"","requirement":{"exact":["1.0.0"]}}]}"#,
         #"{"registry":[{"identity":"no-scope","requirement":{"exact":["1.0.0"]}}]}"#,
+        #"{"registry":[{"identity":"-a.b","requirement":{"exact":["1.0.0"]}}]}"#,
+        #"{"registry":[{"identity":"a.b.c","requirement":{"exact":["1.0.0"]}}]}"#,
         #"{"registry":[{"identity":"a.b","requirement":{}}]}"#,
         #"{"registry":[{"identity":"a.b","requirement":{"exact":["1.0.0+"]}}]}"#,
     ])

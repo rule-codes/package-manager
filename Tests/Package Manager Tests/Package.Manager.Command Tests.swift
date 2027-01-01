@@ -3,6 +3,7 @@
     import File_System
     import Git
     import Package_Manager_Model
+    import Package_Registry
     import Process
     import Standard_Library_Extensions_Test_Support
     import Testing
@@ -141,7 +142,21 @@
                 }
                 #expect(exact == .exact(.init(major: 1, minor: 2, patch: 3)))
                 #expect(branch == .branch("main"))
-                #expect(identity == .init(scope: "scope", name: "name"))
+                #expect(try identity == Package.Registry.Identifier("scope.name"))
+            }
+
+            @Test
+            func `a registry dependency whose identifier the protocol refuses is refused`() throws {
+                let fixture = try Fixture.make()
+                defer { Fixture.remove(fixture.root) }
+                let record = #"{"registry":[{"identity":"scope.na.me","requirement":{"exact":["1.0.0"]}}]}"#
+                let json = #"{"name":"fixture","toolsVersion":{"_version":"6.4.0"},"dependencies":[\#(record)]}"#
+                #expect(Fixture.write(json, to: fixture.root + "/manifest.json"))
+                let manager = try Self.manager(in: fixture.root, "cat \"\(fixture.root)/manifest.json\"")
+
+                #expect(throws: Package.Manager.Error.manifest) {
+                    _ = try manager.manifest(at: try File.Directory(validating: fixture.package))
+                }
             }
 
             @Test

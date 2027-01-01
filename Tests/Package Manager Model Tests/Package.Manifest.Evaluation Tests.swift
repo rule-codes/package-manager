@@ -1,6 +1,7 @@
 import Foundation
 import Git
 import IETF_RFC_3986
+import Package_Registry
 import Path
 import Testing
 import URI
@@ -185,9 +186,9 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Evaluation
     }
 
     @Test
-    func `public construction cannot express registry without a requirement`() {
+    func `public construction cannot express registry without a requirement`() throws {
         let source = Package.Dependency.Evaluation.Source.registry(
-            identity: Package.Identity(scope: "apple", name: "swift-argument-parser"),
+            identity: try Package.Registry.Identifier("apple.swift-argument-parser"),
             requirement: .exact(Version.Semantic(major: 1, minor: 2, patch: 3))
         )
         #expect(source.requirement == .exact(Version.Semantic(major: 1, minor: 2, patch: 3)))
@@ -195,7 +196,7 @@ extension `Package.Manager.Model Tests`.`Package Manager Model Tests`.Evaluation
 
     @Test
     func `registry identity has one coherent source of truth`() throws {
-        let identity = Package.Identity(scope: "apple", name: "swift-argument-parser")
+        let identity = try Package.Registry.Identifier("apple.swift-argument-parser")
         let source = Package.Dependency.Evaluation.Source.registry(
             identity: identity,
             requirement: .exact(Version.Semantic(major: 1, minor: 2, patch: 3))

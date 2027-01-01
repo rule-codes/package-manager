@@ -1,3 +1,5 @@
+public import Package_Registry
+
 extension Package.Dependency.Evaluation {
 
     // UNFROZEN: a list of SwiftPM's kinds, which grows as SwiftPM does.
@@ -11,7 +13,7 @@ extension Package.Dependency.Evaluation {
             requirement: Package.Requirement
         )
 
-        case registry(identity: Package.Identity, requirement: Package.Requirement)
+        case registry(identity: Package.Registry.Identifier, requirement: Package.Requirement)
     }
 }
 
@@ -21,7 +23,7 @@ extension Package.Dependency.Evaluation.Source {
         switch self {
         case .fileSystem(let identity, _): identity
         case .sourceControl(let identity, _, _): identity
-        case .registry(let identity, _): .init("\(identity.scope).\(identity.name)")
+        case .registry(let identity, _): .init("\(identity)")
         }
     }
 

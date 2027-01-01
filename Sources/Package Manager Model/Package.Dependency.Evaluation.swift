@@ -66,9 +66,6 @@ extension Package.Dependency.Evaluation {
 
             case (nil, nil, let records?):
                 let record = try Package.Manifest.Evaluation._exactlyOne(records, "registry")
-                guard !record.identity.isEmpty else {
-                    throw Package.Manifest.Evaluation._corrupt("registry.identity is empty")
-                }
                 self.init(
                     source: .registry(
                         identity: try Package.Manifest.Evaluation._registry(record.identity),
