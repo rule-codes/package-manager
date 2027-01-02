@@ -1,65 +1,16 @@
 [
   {
-    "place": "Sources/Package Manager/Package.Manager.Entry.swift component call",
-    "digest": "ba9c0a39b2d03e5d-2f7f270d24026f02",
-    "claim": "safe",
-    "reason": "File.Path.Component(unchecked:) stops only for a text that is no path, one that is empty or holds a NUL. The text is the raw value of a case of Package.Manager.Entry, and each case of that enum has a constant raw value that is not empty and holds no NUL: Package.swift, .build, checkouts, workspace-state.json, out, Intermediates.noindex, XCBuildData, prior-build-descriptions.txt, Debug, Release and task-store.msgpack.",
-    "writer": 10083
-  },
-  {
-    "place": "Sources/Package Manager Model/Package.Manifest.Evaluation+Decodable.swift _corrupt unseen",
-    "digest": "97ec5a6484f03144-717769bbc0eed4a9",
-    "claim": "safe",
-    "reason": "DecodingError.dataCorrupted(_:) and DecodingError.Context(codingPath:debugDescription:) make an error value and state no precondition: they take every path and every text. The call hands over the two parameters of _corrupt as they are.",
-    "writer": 10135
-  },
-  {
-    "place": "Sources/Package Manager Model/Package.Manifest.Evaluation+Decodable.swift _unencodable unseen",
-    "digest": "9464944d5b11eb52-d2393560e7f4a2c2",
-    "claim": "safe",
-    "reason": "EncodingError.invalidValue(_:_:) and EncodingError.Context(codingPath:debugDescription:) make an error value and state no precondition: they take every value, every path and every text. The call hands over the three parameters of _unencodable as they are.",
-    "writer": 10135
-  },
-  {
     "place": "Sources/Package Manager Model/Package.Manifest.Product.Kind+Codable.swift encode unseen",
-    "digest": "613ad16e9f7824dc-3bc18d4a2ae79a57",
+    "digest": "992262f220a7d9ba-79221af20f946bd6",
     "claim": "safe",
     "reason": "encodeNil(forKey:) states no precondition: it writes a null for the key and throws an EncodingError where it cannot. The key is one of the two constant cases CodingKeys.executable and CodingKeys.plugin that the switch before the call sets, and encode(to:) writes to the container it made once: the case library returns before this call.",
-    "writer": 10135
+    "writer": 11728
   },
   {
     "place": "Sources/Package Manager Model/Package.Manifest.Target._DependencyWire.swift encode unseen",
-    "digest": "ea583fc8ded7e8c4-5be090c56e26d76b",
+    "digest": "dd137d2f0e2ce39e-e6301b8f0de50207",
     "claim": "safe",
     "reason": "nestedUnkeyedContainer(forKey:) states no precondition. An encoder may refuse a second container of another shape for one key, and this is the only call on the container that encode(to:) makes in its first line. The key is one of the constant cases product, target and byName that the switch before the call gives.",
-    "writer": 10135
-  },
-  {
-    "place": "Sources/Package Manager Model/Swift.KeyedDecodingContainer.swift value unseen",
-    "digest": "8375eb1a8f85dc52-80e5e20340685441",
-    "claim": "safe",
-    "reason": "decodeIfPresent(_:forKey:) states no precondition: it answers nil for a missing key or a null and throws a DecodingError for any other value it cannot read, so it takes every input. The call hands over a type and the parameter of value(_:), which every caller in this package gives as a constant case of its CodingKeys.",
-    "writer": 10135
-  },
-  {
-    "place": "Sources/Package Manager Model/Swift.KeyedDecodingContainer.swift record unseen",
-    "digest": "4829c91828bd25f6-7911fc965919253a",
-    "claim": "safe",
-    "reason": "nestedContainer(keyedBy:forKey:) states no precondition: it throws a DecodingError where the key is missing or its value is no keyed record, so it takes every input. The call hands over the container's own Key type and the parameter of record(_:), which every caller in this package gives as a constant case of its CodingKeys.",
-    "writer": 10135
-  },
-  {
-    "place": "Sources/Package Manager Model/Swift.KeyedDecodingContainer.swift list unseen",
-    "digest": "a44ada118f82d9f9-b804f607227f2db2",
-    "claim": "safe",
-    "reason": "nestedUnkeyedContainer(forKey:) of a decoding container states no precondition: it throws a DecodingError where the key is missing or its value is no list, so it takes every input. The call hands over the parameter of list(_:), which its one caller, dependency(from:) of _DependencyWire, sets to a constant case of its CodingKeys.",
-    "writer": 10135
-  },
-  {
-    "place": "Sources/Package Manager Model/Swift.KeyedDecodingContainer.swift text unseen",
-    "digest": "4458362ff5de5274-bc46ec895a1cd42d",
-    "claim": "safe",
-    "reason": "decodeIfPresent(_:forKey:) states no precondition: it answers nil for a missing key or a null and throws a DecodingError for a value that is no text, so it takes every input. The call hands over the type String and the parameter of text(_:), which every caller in this package gives as a constant case of its CodingKeys.",
-    "writer": 10135
+    "writer": 11728
   }
 ]
