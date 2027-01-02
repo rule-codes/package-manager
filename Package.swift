@@ -111,6 +111,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Git", package: "git", condition: .when(traits: ["SwiftSyntax"])),
                 .target(name: "Package Manager Model"),
+                .product(name: "Package Registry", package: "package-registry", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Path", package: "path", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
@@ -121,6 +122,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Git", package: "git"),
                 .target(name: "Package Manager Syntax"),
+                .product(name: "Package Registry", package: "package-registry"),
                 .product(name: "Path", package: "path"),
                 .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),

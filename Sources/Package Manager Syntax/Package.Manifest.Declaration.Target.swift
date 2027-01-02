@@ -19,7 +19,13 @@
 
     extension Package.Manifest.Declaration.Target {
         public var folder: Path::Path? {
-            path ?? Path::Path(checking: (kind == .test ? "Tests/" : "Sources/") + name)
+            let home =
+                switch kind {
+                case .test: "Tests"
+                case .plugin: "Plugins"
+                default: "Sources"
+                }
+            return path ?? Path::Path(checking: "\(home)/\(name)")
         }
     }
 #endif

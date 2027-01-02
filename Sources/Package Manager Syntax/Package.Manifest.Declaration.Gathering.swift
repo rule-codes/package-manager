@@ -28,6 +28,8 @@
             }
             guard let factory = call.factory, !call.isDependency else { return }
             switch factory {
+            case "plugin" where call.argument("capability") == nil: break
+
             case "library":
                 if let product = product(call) { declaration.products.append(product) }
 

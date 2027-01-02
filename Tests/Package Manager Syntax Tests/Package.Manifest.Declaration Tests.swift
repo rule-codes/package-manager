@@ -103,6 +103,19 @@
             #expect(try Self.text(at: manifest.targets.first?.position, in: text).hasPrefix("\"Sample\")"))
         }
 
+        @Test func `a plugin that is used, or is a product, is no target`() {
+            let manifest = Self.manifest(
+                """
+                let package = Package(name: "sample", products: [.plugin(name: "Open", targets: ["Open"])], targets: [
+                    .target(name: "Sample", plugins: [.plugin(name: "Open")]), .plugin(name: "Open", capability: .buildTool(), dependencies: ["Tool"]),
+                ])
+                """
+            )
+            #expect(manifest.targets.map(\.name) == ["Sample", "Open"])
+            #expect(manifest.target(named: "Open")?.edges.map(\.reference) == [.product("Tool", package: "Tool")])
+            #expect(manifest.target(named: "Open")?.folder?.string == "Plugins/Open")
+        }
+
         @Test func `a target stands where it says, else in the folder of its kind`() {
             let manifest = Self.targets(".target(name: \"A\", path: \"Elsewhere/A\"), .target(name: \"B\"), .testTarget(name: \"B Tests\"), .target(name: \"C\", path: place)")
             #expect(manifest.targets.map(\.path?.string) == ["Elsewhere/A", nil, nil, nil])
