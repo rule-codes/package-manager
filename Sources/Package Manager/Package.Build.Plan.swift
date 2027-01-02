@@ -324,7 +324,7 @@ extension Package.Build.Plan {
 
     private static func text(_ range: Swift.Range<Swift.Int>, of reader: MessagePack.Reader) -> Swift.String {
         let bytes = reader.bytes.dropFirst(max(0, range.lowerBound)).prefix(range.count)
-        return Swift.String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self)
+        return Swift.String(decoding: bytes, as: UTF8.self)
     }
 }
 

@@ -306,7 +306,7 @@ extension Package.Manager {
     }
 
     private static func parse(_ bytes: [Byte]) throws(JSON.Error) -> JSON {
-        try JSON.parse(Swift.String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self))
+        try JSON.parse(Swift.String(decoding: bytes, as: UTF8.self))
     }
 
     public func evaluation(

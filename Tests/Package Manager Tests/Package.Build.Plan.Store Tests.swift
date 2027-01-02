@@ -24,7 +24,7 @@
 
             static func store(_ module: Swift.String, in package: Swift.String) throws -> [UInt8] {
                 let elements: [MessagePack.Value] = link(in: package).map { argument in
-                    .array([.integer(0), .binary(argument.utf8.map { Byte(bitPattern: $0) })])
+                    .array([.integer(0), .binary([Byte](bitPatterns: argument.utf8))])
                 }
                 let values: [MessagePack.Value] = [
                     .array(compile(module).map { .string($0) }),

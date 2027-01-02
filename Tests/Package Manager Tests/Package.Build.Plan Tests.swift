@@ -93,14 +93,14 @@ extension `Package.Manager Tests` {
                     store.append(Byte(bitPattern: UInt8(0x90 + command.count)))
                     for argument in command {
                         store += [Byte(bitPattern: 0x92), Byte(bitPattern: 0xe0), Byte(bitPattern: 0x00)]
-                        store += try MessagePack.Value.binary(argument.utf8.map { Byte(bitPattern: $0) }).bytes
+                        store += try MessagePack.Value.binary([Byte](bitPatterns: argument.utf8)).bytes
                     }
                 } else {
                     let output = command.last ?? ""
                     store += try MessagePack.Value.array([.string("Ld"), .string(output), .string("normal")]).bytes
                     store += try MessagePack.Value.string("").bytes
                     let elements: [MessagePack.Value] = command.map { argument in
-                        .array([.integer(0), .binary(argument.utf8.map { Byte(bitPattern: $0) })])
+                        .array([.integer(0), .binary([Byte](bitPatterns: argument.utf8))])
                     }
                     store += try MessagePack.Value.array(elements).bytes
                 }
@@ -134,7 +134,7 @@ extension `Package.Manager Tests` {
                         store += try MessagePack.Value.array(command.map { .string($0) }).bytes
                     } else {
                         store += try MessagePack.Value.array([.string("Ld"), .string(command.last ?? ""), .string("normal")]).bytes
-                        store += try MessagePack.Value.array(command.map { .array([.integer(0), .binary($0.utf8.map { Byte(bitPattern: $0) })]) }).bytes
+                        store += try MessagePack.Value.array(command.map { .array([.integer(0), .binary([Byte](bitPatterns: $0.utf8))]) }).bytes
                     }
                 }
                 #expect(Fixture.directory(at: data + "/" + name + ".xcbuilddata"))

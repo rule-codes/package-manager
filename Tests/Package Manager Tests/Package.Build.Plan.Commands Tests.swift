@@ -20,7 +20,7 @@ extension `Package.Manager Tests` {
         }
 
         static func argument(_ text: Swift.String) -> MessagePack.Value {
-            .array([.integer(0), .binary(text.utf8.map { Byte(bitPattern: $0) })])
+            .array([.integer(0), .binary([Byte](utf8: text))])
         }
 
         static let compile = ["builtin-SwiftDriver", "--", "swiftc"]
@@ -80,7 +80,7 @@ extension `Package.Manager Tests` {
 
         @Test
         func `an array that claims more than it holds is no command`() {
-            let largest = [0xdd, 0xff, 0xff, 0xff, 0xff].map { Byte(bitPattern: $0) }
+            let largest = [Byte](bitPatterns: [0xdd, 0xff, 0xff, 0xff, 0xff])
             #expect(Package.Build.Plan.commands(in: largest) == [])
         }
 

@@ -212,7 +212,7 @@
                 #expect(Fixture.write("a", to: fixture.package + "/Package@swift-6.2.swift"))
 
                 let source = try Package.Manager().manifestSource(at: try File.Directory(validating: fixture.package))
-                let text = Swift.String(decoding: source.map(\.bitPattern), as: UTF8.self)
+                let text = Swift.String(decoding: source, as: UTF8.self)
 
                 #expect(text.hasSuffix("\0Package@swift-6.2.swift\0a\0Package@swift-6.3.swift\0b"))
             }
